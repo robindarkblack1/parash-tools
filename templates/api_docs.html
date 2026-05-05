@@ -36,8 +36,8 @@
     <!-- SIDEBAR NAV -->
     <nav style="background:var(--bg-primary);border-right:1px solid var(--border);padding:32px 0;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto;" aria-label="API documentation sections">
       {% for section, items in [
-        ('Getting Started', [('auth','Authentication'),('rate-limits','Rate Limits'),('errors','Error Codes')]),
-        ('Endpoints', [('ep-status','GET /status'),('ep-dream','POST /dream'),('ep-mentor','POST /mentor'),('ep-resume','POST /resume'),('ep-roaster','POST /roaster'),('ep-advice','POST /advice')]),
+        ('Getting Started', [('auth','Authentication'),('rate-limits','Rate Limits'),('byok', 'Bring Your Own Key'),('errors','Error Codes')]),
+        ('Endpoints', [('ep-status','GET /status'),('ep-dream','POST /dream'),('ep-mentor','POST /mentor'),('ep-resume','POST /resume'),('ep-roaster','POST /roaster'),('ep-advice','POST /advice'),('ep-content','POST /content/generate')]),
       ] %}
       <div style="padding:0 20px;margin-bottom:24px;">
         <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">{{ section }}</div>
@@ -87,6 +87,24 @@ curl "{{ SITE_DOMAIN }}/api/v1/status?api_key=pt_your_key_here"</code></pre></di
           <strong>Free Tier Constraints:</strong> Conversational endpoints (Dream, Mentor, Roaster, Advice) allow a maximum of <strong>10 history messages</strong> per request, and <strong>50 words</strong> per history message. The Resume Analyzer is limited to a <strong>5MB file size</strong> or a <strong>5000 word</strong> text limit.
         </div>
         <p style="color:var(--text-secondary);font-size:0.9rem;">Rate limit resets at midnight UTC daily. Check <code class="inline-code">usage.remaining</code> in every response to monitor your quota. A <code class="inline-code">429</code> status is returned when the limit is exceeded.</p>
+      </section>
+
+      <!-- BYOK -->
+      <section id="byok" style="margin-bottom:56px;">
+        <h2 class="doc-h2">Bring Your Own Key (BYOK)</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">If you exceed our Free Tier limits or run into AI Quota errors, you can bypass platform limitations by providing your own Google Gemini API key per request.</p>
+        <div class="doc-callout info" style="margin-bottom:16px;">
+          <i class="bi bi-shield-lock"></i>
+          <strong>Privacy Guaranteed:</strong> Custom keys are used strictly in-memory via a stateless REST proxy. They are <strong>never</strong> logged, <strong>never</strong> stored in our database, and exist only for the duration of the request.
+        </div>
+        <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:16px;">To use this feature, supply your custom key using the <code class="inline-code">X-Gemini-Key</code> header or the <code class="inline-code">gemini_api_key</code> JSON field in the request body.</p>
+        <div class="code-block"><pre><code># Using Header
+curl -X POST {{ SITE_DOMAIN }}/api/v1/dream \
+  -H "X-API-Key: pt_your_parash_key" \
+  -H "X-Gemini-Key: AIzaSy_your_custom_google_key" \
+  -H "Content-Type: application/json" \
+  -d '{"message": "I was flying."}'</code></pre></div>
+        <p style="color:var(--text-muted);font-size:0.8rem;margin-top:12px;"><em>Note: To prevent server abuse, a hard limit of 20 requests per minute per IP/User still applies even when using your own key. Custom keys are not supported for PDF file uploads on the Resume endpoint (plain-text only).</em></p>
       </section>
 
       <!-- ERRORS -->
@@ -239,6 +257,49 @@ curl "{{ SITE_DOMAIN }}/api/v1/status?api_key=pt_your_key_here"</code></pre></di
   -H "X-API-Key: YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{"question": "How do I ask my boss for a raise?", "history": []}'</code></pre></div>
+      </section>
+
+      <!-- CONTENT ENGINE -->
+      <section id="ep-content" style="margin-bottom:40px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="method-badge post">POST</span>
+          <code style="font-size:1rem;color:var(--text-primary);">/api/v1/content/generate</code>
+        </div>
+        <h2 class="doc-h2" style="margin-top:0;">Smart Content Engine</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">Generate diverse, customized random content (quotes, jokes, pickup lines, shayari, etc.) instantly. Features a smart caching layer to ensure fast, unique results.</p>
+        <div style="overflow-x:auto;margin-bottom:16px;"><table class="doc-table"><thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody>
+          <tr><td><code class="inline-code">type</code></td><td>string</td><td><em>Required</em></td><td>What to generate (e.g., 'joke', 'quote', 'roast', 'shayari', 'pickup line')</td></tr>
+          <tr><td><code class="inline-code">language</code></td><td>string</td><td><code class="inline-code">"en"</code></td><td>Output language (e.g., 'en', 'hi', 'hinglish')</td></tr>
+          <tr><td><code class="inline-code">tone</code></td><td>string</td><td><code class="inline-code">"neutral"</code></td><td>Content vibe (e.g., 'funny', 'dark', 'motivational', 'romantic')</td></tr>
+          <tr><td><code class="inline-code">count</code></td><td>integer</td><td><code class="inline-code">1</code></td><td>Number of items to return (Max: 5 for Free Tier)</td></tr>
+          <tr><td><code class="inline-code">emojis</code></td><td>boolean</td><td><code class="inline-code">false</code></td><td>Whether to include emojis in the text</td></tr>
+          <tr><td><code class="inline-code">safe</code></td><td>boolean</td><td><code class="inline-code">true</code></td><td>Set to false to allow dark humor or edgy content</td></tr>
+        </tbody></table></div>
+        <div class="code-block"><pre><code>curl -X POST {{ SITE_DOMAIN }}/api/v1/content/generate \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "type": "joke",
+  "language": "hinglish",
+  "tone": "dark humor",
+  "count": 3,
+  "emojis": true,
+  "safe": false
+}'</code></pre></div>
+        <h4 style="margin:20px 0 8px;color:var(--text-secondary);font-size:0.85rem;">Response</h4>
+        <div class="code-block"><pre><code>{
+  "success": true,
+  "tool": "content_engine",
+  "data": {
+    "count": 3,
+    "results": [
+      "Joke 1 text here 💀",
+      "Joke 2 text here 🔥",
+      "Joke 3 text here 😂"
+    ]
+  },
+  "usage": { "requests_today": 12, "limit": 100, "plan": "free", "remaining": 88 }
+}</code></pre></div>
       </section>
 
     </main>

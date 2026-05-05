@@ -5,6 +5,10 @@ class Config:
     # ─── Database ────────────────────────────────────────────────────────────
     SQLALCHEMY_DATABASE_URI      = os.environ.get('DATABASE_URLS', 'sqlite:///default.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_recycle": 280,
+        "pool_pre_ping": True,
+    }
 
     # ─── Session ─────────────────────────────────────────────────────────────
     SESSION_PERMANENT = False

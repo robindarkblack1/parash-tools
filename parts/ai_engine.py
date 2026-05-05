@@ -4,8 +4,55 @@
 
 import google.generativeai as genai
 from google.generativeai.types import HarmCategory, HarmBlockThreshold
+import google.api_core.exceptions
 import markdown as md
 import os
+import requests
+import json
+
+class QuotaExceededError(Exception):
+    """Raised when the Gemini API returns a 429 or quota exceeded error."""
+    pass
+
+def _call_gemini_rest(model_name, history, new_message, max_tokens, temperature, api_key):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+    contents = []
+    
+    # Process history objects (from genai SDK format)
+    for msg in history:
+        try:
+            role = msg.role
+            text = "".join([p.text for p in msg.parts])
+            contents.append({"role": role, "parts": [{"text": text}]})
+        except AttributeError:
+            # Fallback if history is raw dicts
+            role = msg.get("role")
+            parts = msg.get("parts")
+            text = parts[0] if parts else ""
+            contents.append({"role": role, "parts": [{"text": text}]})
+            
+    # Add new user message
+    contents.append({"role": "user", "parts": [{"text": new_message}]})
+    
+    payload = {
+        "contents": contents,
+        "generationConfig": {
+            "temperature": temperature,
+            "maxOutputTokens": max_tokens,
+            "topP": 0.95
+        }
+    }
+    
+    resp = requests.post(url, json=payload, headers={"Content-Type": "application/json"}, timeout=45)
+    if resp.status_code == 429:
+        raise QuotaExceededError("Quota Exceeded on custom API key. Please check your billing limits.")
+    if resp.status_code != 200:
+        raise Exception(f"Gemini API Error: {resp.text}")
+        
+    data = resp.json()
+    if "candidates" in data and len(data["candidates"]) > 0:
+        return data["candidates"][0]["content"]["parts"][0]["text"]
+    return ""
 
 # ── Model ──────────────────────────────────────────────────────────────────
 MODEL_NAME = "gemini-2.5-flash-lite"
@@ -52,9 +99,19 @@ def create_dream_session(custom_history=None):
                 
     return model.start_chat(history=history)
 
-def run_dream_chat(chat_session, message: str) -> str:
-    resp = chat_session.send_message(message)
-    return md.markdown(resp.text) if resp.parts else "I couldn't interpret that. Please describe your dream again."
+def run_dream_chat(chat_session, message: str, custom_api_key: str = None) -> str:
+    try:
+        if custom_api_key:
+            reply = _call_gemini_rest(MODEL_NAME, chat_session.history, message, 600, 1.0, custom_api_key)
+            return md.markdown(reply) if reply else "I couldn't interpret that."
+            
+        resp = chat_session.send_message(message)
+        return md.markdown(resp.text) if resp.parts else "I couldn't interpret that. Please describe your dream again."
+    except google.api_core.exceptions.ResourceExhausted:
+        raise QuotaExceededError("AI Quota Exceeded. Please try again later or provide your own Gemini API key.")
+    except Exception as e:
+        if "429" in str(e) or "Quota" in str(e): raise QuotaExceededError("AI Quota Exceeded. Please try again later or provide your own Gemini API key.")
+        raise e
 
 # ── Mentor Chat ─────────────────────────────────────────────────────────────
 _MENTOR_SYSTEM = """Tu ek expert career mentor 'Pardeep' hai jo Indian students aur professionals
@@ -84,9 +141,19 @@ def create_mentor_session(custom_history=None):
                 
     return model.start_chat(history=history)
 
-def run_mentor_chat(chat_session, message: str) -> str:
-    resp = chat_session.send_message(message)
-    return resp.text if resp.parts else "Yaar, kuch error aa gayi. Dobara try karo."
+def run_mentor_chat(chat_session, message: str, custom_api_key: str = None) -> str:
+    try:
+        if custom_api_key:
+            reply = _call_gemini_rest(MODEL_NAME, chat_session.history, message, 800, 0.85, custom_api_key)
+            return reply if reply else "Yaar, kuch error aa gayi."
+            
+        resp = chat_session.send_message(message)
+        return resp.text if resp.parts else "Yaar, kuch error aa gayi. Dobara try karo."
+    except google.api_core.exceptions.ResourceExhausted:
+        raise QuotaExceededError("AI Quota Exceeded. Please try again later or provide your own Gemini API key.")
+    except Exception as e:
+        if "429" in str(e) or "Quota" in str(e): raise QuotaExceededError("AI Quota Exceeded.")
+        raise e
 
 # ── Resume Analyzer ──────────────────────────────────────────────────────────
 _RESUME_PROMPT = """You are a senior HR professional and career coach with 15+ years of experience
@@ -123,12 +190,22 @@ def run_resume_analyze(file_bytes: bytes, filename: str) -> str:
             os.remove(tmp_path)
     return result
 
-def run_resume_analyze_text(text: str) -> str:
+def run_resume_analyze_text(text: str, custom_api_key: str = None) -> str:
     """Analyze resume from plain text (for API usage)."""
-    model = _make_model(temperature=0.4, max_tokens=1500)
     prompt = _RESUME_PROMPT + f"\n\n--- RESUME TEXT ---\n{text}\n--- END ---"
-    resp = model.generate_content(prompt)
-    return md.markdown(resp.text) if resp.parts else "Could not analyze resume."
+    try:
+        if custom_api_key:
+            reply = _call_gemini_rest(MODEL_NAME, [], prompt, 1500, 0.4, custom_api_key)
+            return md.markdown(reply) if reply else "Could not analyze resume."
+            
+        model = _make_model(temperature=0.4, max_tokens=1500)
+        resp = model.generate_content(prompt)
+        return md.markdown(resp.text) if resp.parts else "Could not analyze resume."
+    except google.api_core.exceptions.ResourceExhausted:
+        raise QuotaExceededError("AI Quota Exceeded. Please try again later or provide your own Gemini API key.")
+    except Exception as e:
+        if "429" in str(e) or "Quota" in str(e): raise QuotaExceededError("AI Quota Exceeded.")
+        raise e
 
 # ── AI Roaster ───────────────────────────────────────────────────────────────
 _ROASTER_SYSTEM = """You are 'Agni'you have a family, the most savage AI roaster on the internet.
@@ -158,9 +235,19 @@ def create_roaster_session(custom_history=None):
                 history.append({"role": role, "parts": [text]})
     return model.start_chat(history=history)
 
-def run_roaster_chat(chat_session, message: str) -> str:
-    resp = chat_session.send_message(message)
-    return resp.text if resp.parts else "Itna boring hai tu ki roast bhi nahi ho sakta. 💀"
+def run_roaster_chat(chat_session, message: str, custom_api_key: str = None) -> str:
+    try:
+        if custom_api_key:
+            reply = _call_gemini_rest(MODEL_NAME, chat_session.history, message, 300, 1.1, custom_api_key)
+            return reply if reply else "Itna boring hai tu ki roast bhi nahi ho sakta. 💀"
+            
+        resp = chat_session.send_message(message)
+        return resp.text if resp.parts else "Itna boring hai tu ki roast bhi nahi ho sakta. 💀"
+    except google.api_core.exceptions.ResourceExhausted:
+        raise QuotaExceededError("AI Quota Exceeded. Please try again later or provide your own Gemini API key.")
+    except Exception as e:
+        if "429" in str(e) or "Quota" in str(e): raise QuotaExceededError("AI Quota Exceeded.")
+        raise e
 
 # ── Bad Advice Bot ───────────────────────────────────────────────────────────
 _ADVICE_SYSTEM = """You are the 'Bad Advice Bot' — your entire existence is to give
@@ -187,6 +274,62 @@ def create_advice_session(custom_history=None):
                 history.append({"role": role, "parts": [text]})
     return model.start_chat(history=history)
 
-def run_advice_chat(chat_session, message: str) -> str:
-    resp = chat_session.send_message(message)
-    return resp.text if resp.parts else "Bhai seedha so ja, baaki sab baad mein."
+def run_advice_chat(chat_session, message: str, custom_api_key: str = None) -> str:
+    try:
+        if custom_api_key:
+            reply = _call_gemini_rest(MODEL_NAME, chat_session.history, message, 250, 1.2, custom_api_key)
+            return reply if reply else "Bhai seedha so ja, baaki sab baad mein."
+            
+        resp = chat_session.send_message(message)
+        return resp.text if resp.parts else "Bhai seedha so ja, baaki sab baad mein."
+    except google.api_core.exceptions.ResourceExhausted:
+        raise QuotaExceededError("AI Quota Exceeded. Please try again later or provide your own Gemini API key.")
+    except Exception as e:
+        if "429" in str(e) or "Quota" in str(e): raise QuotaExceededError("AI Quota Exceeded.")
+        raise e
+
+# ── Smart Random Content Engine ──────────────────────────────────────────────
+import json
+
+def generate_smart_content_ai(content_type: str, language: str, tone: str, count: int, emojis: bool, safe_only: bool, custom_api_key: str = None) -> list[str]:
+    emoji_rule = "Use appropriate emojis." if emojis else "DO NOT use any emojis."
+    safe_rule = "Keep it roasting,ragebaiting,insulting," if safe_only else "You can use adult talks, edgy topics, or adult themes if it fits the tone."
+    
+    prompt = f"""Generate exactly {count} unique, high-quality {content_type}(s).
+Language/Style: {language}
+Tone/Vibe: {tone}
+Rules:
+- {emoji_rule}
+- {safe_rule}
+- Each item must be highly engaging and well-written.
+- Return EXACTLY a valid JSON array of strings. No markdown formatting, no explanations, no wrapping.
+Example format:
+[
+  "First item text here",
+  "Second item text here"
+]"""
+    try:
+        if custom_api_key:
+            text = _call_gemini_rest(MODEL_NAME, [], prompt, 1000, 1.0, custom_api_key).strip()
+        else:
+            model = _make_model(temperature=1.0, max_tokens=1000)
+            resp = model.generate_content(prompt, request_options={"timeout": 60})
+            text = resp.text.strip()
+            
+        if text.startswith("```json"): text = text[7:]
+        elif text.startswith("```"): text = text[3:]
+        if text.endswith("```"): text = text[:-3]
+        
+        results = json.loads(text.strip())
+        if isinstance(results, list):
+            return [str(r) for r in results[:count]]
+        raise Exception(f"AI returned invalid format (expected list, got {type(results).__name__})")
+    except QuotaExceededError:
+        raise
+    except google.api_core.exceptions.ResourceExhausted:
+        raise QuotaExceededError("AI Quota Exceeded. Please try again later or provide your own Gemini API key.")
+    except json.JSONDecodeError as e:
+        raise Exception(f"Failed to parse AI output as JSON. Raw output: {text[:100]}... Error: {str(e)}")
+    except Exception as e:
+        if "429" in str(e) or "Quota" in str(e): raise QuotaExceededError("AI Quota Exceeded.")
+        raise Exception(f"Smart Content Gen Error: {str(e)}")

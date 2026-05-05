@@ -89,3 +89,18 @@ class ToolConfig(db.Model):
     def __repr__(self):
         return f'<ToolConfig {self.tool_name}={self.is_active}>'
 
+class SmartContent(db.Model):
+    __tablename__ = 'smart_content'
+    id = db.Column(db.Integer, primary_key=True)
+    content_type = db.Column(db.String(50), nullable=False, index=True) # e.g. joke, quote, roast
+    language = db.Column(db.String(20), default='en', index=True) # en, hi, hinglish
+    tone = db.Column(db.String(50), index=True) # funny, dark, motivational, etc.
+    text = db.Column(db.Text, nullable=False, unique=True)
+    has_emojis = db.Column(db.Boolean, default=False)
+    is_safe = db.Column(db.Boolean, default=True)
+    usage_count = db.Column(db.Integer, default=0)
+    likes = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<SmartContent {self.content_type} ({self.language})>'

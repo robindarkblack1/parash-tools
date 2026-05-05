@@ -118,7 +118,7 @@ console.log(data.interpretation);</code></pre>
     </div>
 
     <!-- AVAILABLE ENDPOINTS -->
-    <div class="dash-card">
+    <div class="dash-card" style="margin-bottom:24px;">
       <h2 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;margin-bottom:16px;">Available API Endpoints</h2>
       <div style="display:flex;flex-direction:column;gap:8px;">
         {% for method, path, desc, color in [
@@ -127,6 +127,7 @@ console.log(data.interpretation);</code></pre>
           ('POST','/api/v1/resume','Resume Analyzer (file or text)','var(--cyan)'),
           ('POST','/api/v1/roaster','AI Roaster','var(--orange)'),
           ('POST','/api/v1/advice','Bad Advice Bot','var(--rose)'),
+          ('POST','/api/v1/content/generate','Smart Random Content Engine','var(--purple)'),
           ('GET', '/api/v1/status','API Status & Usage','var(--text-muted)'),
         ] %}
         <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-sm);">
@@ -135,6 +136,20 @@ console.log(data.interpretation);</code></pre>
           <span style="font-size:0.82rem;color:var(--text-muted);">{{ desc }}</span>
         </div>
         {% endfor %}
+      </div>
+    </div>
+    
+    <!-- BYOK CARD -->
+    <div class="dash-card" style="border-color:rgba(99,102,241,0.3);background:linear-gradient(to bottom right, var(--bg-card), rgba(99,102,241,0.05));">
+      <div style="display:flex;align-items:flex-start;gap:16px;">
+        <div style="font-size:1.5rem;color:var(--accent-light);"><i class="bi bi-shield-lock"></i></div>
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;margin-bottom:8px;">Need more requests? Bring Your Own Key!</h2>
+          <p style="color:var(--text-secondary);font-size:0.9rem;line-height:1.6;margin-bottom:12px;">If you exceed your daily limit or encounter AI quota errors, you can bypass our platform limits completely by passing your own Google Gemini API key via the <code style="background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:4px;">X-Gemini-Key</code> header.</p>
+          <a href="/api/docs#byok" style="display:inline-flex;align-items:center;gap:6px;color:var(--accent-light);font-size:0.88rem;text-decoration:none;font-weight:600;">
+            Read the BYOK Documentation <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
       </div>
     </div>
 
