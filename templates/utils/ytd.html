@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Meta Tags for SEO -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Download YouTube videos in high quality instantly. Fast, free, and easy-to-use YouTube downloader by ClickEarn! 🚀">
+  <meta name="keywords" content="YouTube downloader, video download, online downloader, ClickEarn">
+  <meta name="author" content="ClickEarn">
+  <meta name="robots" content="index, follow">
+  
+  <!-- Open Graph for Social Media -->
+  <meta property="og:title" content="YouTube Video Downloader - ClickEarn">
+  <meta property="og:description" content="Download YouTube videos instantly with our fast and free tool! 🚀">
+  <meta property="og:image" content="{{url_for('static',filename='img/click-thumb.png')}}"> <!-- Replace with actual image -->
+  <meta property="og:url" content="https://clickearn.me/Youtube-video-download">
+  <meta property="og:type" content="website">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="YouTube Video Downloader - ClickEarn">
+  <meta name="twitter:description" content="Fast & free YouTube downloader. Download videos in HD instantly!">
+  <meta name="twitter:image" content="{{url_for('static',filename='img/click-thumb.png')}}"> <!-- Replace with actual image -->
+
+  <!-- Favicon -->
+  <link rel="icon" href="{{url_for('static',filename='img/click-thumb.png')}}" type="image/x-icon">
+<link rel="stylesheet" href="{{url_for('static', filename='css/ytd.css')}}" />
+  <!-- Title -->
+  <title>YouTube Video Downloader - ClickEarn</title>
+
+ 
+</head>
+<body>
+  
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="logo">ClickEarn</div>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/tools">Tools</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <h1>🎥 YouTube Video Downloader</h1>
+    <p class="subtitle">Download your favorite videos instantly in HD! 🚀</p>
+    
+    <form method="POST" action="/ytdownload" onsubmit="showLoading()">
+      <label for="url">🔗 Enter YouTube Video URL:</label>
+      <input type="text" name="url" id="url" required placeholder="https://www.youtube.com/...">
+      <button type="submit">⬇️ Download Now</button>
+    </form>
+
+    <!-- Loading Animation -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Downloading... Please wait ⏳</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 ClickEarn. All rights reserved.</p>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    function showLoading() {
+      document.getElementById('loading').style.display = 'flex';
+    }
+  </script>
+
+</body>
+</html>

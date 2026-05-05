@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}User Records — Admin Panel{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;background:var(--bg-primary);">
+
+  <!-- TOPBAR -->
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:20px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Admin Panel</span>
+      <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Manage Users</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:0.85rem;color:var(--text-muted);">{{ session.get('email') }}</span>
+      <a href="/logout_admin" style="background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:var(--rose);font-size:0.82rem;padding:7px 14px;border-radius:var(--radius-sm);text-decoration:none;">Logout</a>
+    </div>
+  </div>
+
+  <!-- ADMIN NAV -->
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:0 5%;display:flex;gap:0;overflow-x:auto;">
+    {% for href, icon, label, active in [
+      ('/admin_dashboard','house-fill','Dashboard', False),
+      ('/admin/records','people-fill','Users', True),
+      ('/admin/api-keys','key-fill','API Keys', False),
+      ('/admin/tools','tools','Tools', False),
+      ('/admin/login_history','clock-history','Login History', False),
+      ('/admin/activity','activity','Activity Log', False),
+    ] %}
+    <a href="{{ href }}" style="display:flex;align-items:center;gap:7px;padding:14px 18px;font-size:0.88rem;font-weight:500;color:{% if active %}var(--accent-light){% else %}var(--text-muted){% endif %};text-decoration:none;border-bottom:2px solid {% if active %}var(--accent){% else %}transparent{% endif %};white-space:nowrap;transition:all var(--transition);">
+      <i class="bi bi-{{ icon }}"></i> {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto;padding:40px 5%;">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+      <div style="position:relative;max-width:300px;flex:1;">
+        <i class="bi bi-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);"></i>
+        <input type="text" id="searchInput" onkeyup="searchTable()" placeholder="Search users by name or email..." style="width:100%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:10px 14px 10px 38px;border-radius:var(--radius-sm);font-size:0.9rem;outline:none;">
+      </div>
+      
+      {% if session.get('role') in ['admin', 'editor'] %}
+      <a href="/admin/add" style="background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;padding:10px 20px;border-radius:var(--radius-sm);text-decoration:none;font-weight:600;font-size:0.9rem;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(99,102,241,0.25);">
+        <i class="bi bi-person-plus-fill"></i> Add User
+      </a>
+      {% endif %}
+    </div>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;">
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;text-align:left;" id="userTable">
+          <thead>
+            <tr style="background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border);">
+              <th style="padding:16px 20px;font-size:0.8rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">User</th>
+              <th style="padding:16px 20px;font-size:0.8rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Role</th>
+              <th style="padding:16px 20px;font-size:0.8rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Joined</th>
+              <th style="padding:16px 20px;font-size:0.8rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for record in records %}
+            <tr style="border-bottom:1px solid var(--border);transition:background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+              <td style="padding:16px 20px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div style="width:36px;height:36px;background:var(--bg-secondary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent-light);">
+                    {{ record.name[:1]|upper }}
+                  </div>
+                  <div>
+                    <div style="font-weight:600;color:var(--text-primary);font-size:0.95rem;">{{ record.name }}</div>
+                    <div style="font-size:0.82rem;color:var(--text-muted);">{{ record.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="padding:16px 20px;">
+                <span style="font-size:0.75rem;font-weight:600;padding:4px 10px;border-radius:99px;
+                  {% if record.role == 'admin' %}background:rgba(244,63,94,0.1);color:var(--rose);border:1px solid rgba(244,63,94,0.2);
+                  {% elif record.role == 'editor' %}background:rgba(251,146,60,0.1);color:var(--orange);border:1px solid rgba(251,146,60,0.2);
+                  {% else %}background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.2);{% endif %}">
+                  {{ record.role|title }}
+                </span>
+              </td>
+              <td style="padding:16px 20px;font-size:0.88rem;color:var(--text-muted);">
+                {{ record.date_created.strftime('%b %d, %Y') }}
+              </td>
+              <td style="padding:16px 20px;text-align:right;">
+                {% if session.get('role') == 'admin' %}
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                  <a href="/admin/update/{{ record.sno }}" style="background:rgba(99,102,241,0.1);color:var(--accent-light);border:1px solid rgba(99,102,241,0.2);padding:6px 12px;border-radius:var(--radius-sm);font-size:0.8rem;text-decoration:none;transition:all 0.2s;"><i class="bi bi-pencil-square"></i></a>
+                  <a href="/admin/delete/{{ record.sno }}" onclick="return confirm('Delete user {{ record.email }}? This will also revoke their API keys. Cannot be undone.')" style="background:rgba(244,63,94,0.1);color:var(--rose);border:1px solid rgba(244,63,94,0.2);padding:6px 12px;border-radius:var(--radius-sm);font-size:0.8rem;text-decoration:none;transition:all 0.2s;"><i class="bi bi-trash"></i></a>
+                </div>
+                {% elif session.get('role') == 'editor' %}
+                <a href="/admin/update/{{ record.sno }}" style="background:rgba(99,102,241,0.1);color:var(--accent-light);border:1px solid rgba(99,102,241,0.2);padding:6px 12px;border-radius:var(--radius-sm);font-size:0.8rem;text-decoration:none;"><i class="bi bi-pencil-square"></i> Update</a>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function searchTable() {
+  let input = document.getElementById("searchInput").value.toLowerCase();
+  let rows = document.getElementById("userTable").getElementsByTagName("tbody")[0].getElementsByTagName("tr");
+  for (let i = 0; i < rows.length; i++) {
+    let nameData = rows[i].getElementsByTagName("td")[0];
+    if (nameData) {
+      let txt = nameData.textContent || nameData.innerText;
+      rows[i].style.display = txt.toLowerCase().includes(input) ? "" : "none";
+    }
+  }
+}
+</script>
+{% endblock %}

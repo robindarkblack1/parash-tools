@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}All Free AI Tools — Parash Tools{% endblock %}
+{% block meta_desc %}Browse all free AI tools by Parash Tools: YouTube downloader, Instagram downloader, AI resume analyzer, dream interpreter, mentor chat, roaster & more.{% endblock %}
+{% block og_title %}All Free AI Tools — Parash Tools{% endblock %}
+{% block og_url %}/tools{% endblock %}
+
+{% block extra_meta %}
+<meta name="keywords" content="free AI tools list, youtube downloader, resume analyzer, ai chat, dream interpreter, instagram downloader, shell ai, online tools">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{ SITE_DOMAIN }}/tools">
+{% endblock %}
+
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "All Tools — Parash Tools",
+  "url": "{{ SITE_DOMAIN }}/tools",
+  "description": "A complete collection of free AI-powered tools by Parash Tools.",
+  "hasPart": [
+    {"@type": "SoftwareApplication", "name": "YouTube Video Downloader", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}},
+    {"@type": "SoftwareApplication", "name": "AI Resume Analyzer", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}},
+    {"@type": "SoftwareApplication", "name": "AI Mentor Chat", "applicationCategory": "EducationApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}},
+    {"@type": "SoftwareApplication", "name": "AI Dream Interpreter", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}}
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;">
+
+  <!-- PAGE HEADER -->
+  <div class="tools-page-header">
+    <div class="tools-header-bg"></div>
+    <div class="tools-header-content">
+      <span class="section-label" style="margin-bottom:12px;display:inline-block;">Free • No Sign-up • AI Powered</span>
+      <h1 class="section-title" style="font-size:clamp(2rem,5vw,3rem);margin-bottom:14px;">All Parash Tools</h1>
+      <p style="color:var(--text-secondary);font-size:1.05rem;max-width:520px;margin:0 auto;">
+        8+ free tools covering video downloads, AI career help, wellness, fun and developer utilities — all powered by Gemini AI.
+      </p>
+      <!-- Category filter -->
+      <div class="tools-filter" role="tablist" aria-label="Filter tools by category">
+        <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button class="filter-btn" data-filter="downloader" role="tab" aria-selected="false">Downloader</button>
+        <button class="filter-btn" data-filter="ai-career" role="tab" aria-selected="false">AI Career</button>
+        <button class="filter-btn" data-filter="ai-chat" role="tab" aria-selected="false">AI Chat</button>
+        <button class="filter-btn" data-filter="fun-ai" role="tab" aria-selected="false">Fun AI</button>
+        <button class="filter-btn" data-filter="developer" role="tab" aria-selected="false">Developer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLS GRID -->
+  <section style="padding:60px 5% 80px;background:var(--bg-secondary);" aria-label="Tools collection">
+    <div class="tools-grid" id="tools-grid">
+
+      <a href="/Youtube-video-download" class="tool-card theme-rose" data-cat="downloader" id="tc-yt">
+        <div><div class="tool-tag">Downloader</div><div class="tool-icon"><i class="bi bi-youtube"></i></div></div>
+        <h3>YouTube Video Downloader</h3>
+        <p>Paste any YouTube link and download instantly in the best available quality. No watermarks, no limits, no account needed. Works on mobile and desktop.</p>
+        <div class="tool-arrow">Use Tool <i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/Insta-video-download" class="tool-card theme-purple" data-cat="downloader" id="tc-insta">
+        <div><div class="tool-tag">Downloader</div><div class="tool-icon"><i class="bi bi-instagram"></i></div></div>
+        <h3>Instagram Video Downloader</h3>
+        <p>Download Instagram Reels, videos and stories in seconds. Simply paste the post URL and save it to your device — no login, no app install required.</p>
+        <div class="tool-arrow">Use Tool <i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/ai/resume" class="tool-card theme-cyan" data-cat="ai-career" id="tc-resume">
+        <div><div class="tool-tag">AI Career</div><div class="tool-icon"><i class="bi bi-file-earmark-person"></i></div></div>
+        <h3>AI Resume Analyzer</h3>
+        <p>Get your resume scored and analyzed by Gemini AI. Receive detailed feedback on formatting, keyword gaps, clarity, and actionable tips to land more interviews.</p>
+        <div class="tool-arrow">Analyze Resume <i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/ai/mentor" class="tool-card theme-indigo" data-cat="ai-chat" id="tc-mentor">
+        <div><div class="tool-tag">AI Chat</div><div class="tool-icon"><i class="bi bi-chat-heart"></i></div></div>
+        <h3>AI Mentor Chat</h3>
+        <p>Get personalized guidance on career choices, study strategies, skill building or life decisions from an intelligent AI mentor. Available 24/7, completely free.</p>
+        <div class="tool-arrow">Start Chatting <i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/ai/dream" class="tool-card theme-green" data-cat="fun-ai" id="tc-dream">
+        <div><div class="tool-tag">AI Wellness</div><div class="tool-icon"><i class="bi bi-stars"></i></div></div>
+        <h3>AI Dream Interpreter</h3>
+        <p>Describe your dream and let AI decode its hidden meaning. Get psychological insights, symbolic analysis and subconscious themes explained clearly.</p>
+        <div class="tool-arrow">Interpret Dream <i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/ai/roaster" class="tool-card theme-orange" data-cat="fun-ai" id="tc-roaster">
+        <div><div class="tool-tag">Fun AI</div><div class="tool-icon"><i class="bi bi-fire"></i></div></div>
+        <h3>AI Roaster 🔥</h3>
+        <p>Challenge our savage AI to roast you. Powered by Gemini with zero filters — brutally honest, wildly funny, in Hindi/Hinglish. For entertainment only!</p>
+        <div class="tool-arrow">Get Roasted <i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/ai/advice" class="tool-card theme-rose" data-cat="fun-ai" id="tc-advice">
+        <div><div class="tool-tag">Fun AI</div><div class="tool-icon"><i class="bi bi-emoji-laughing"></i></div></div>
+        <h3>Bad Advice Bot</h3>
+        <p>Ask anything and get hilariously terrible advice in Hindi. The AI takes pride in being as unhelpful as possible — and that's exactly the point.</p>
+        <div class="tool-arrow">Ask Anything <i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/ai/shell" class="tool-card theme-cyan" data-cat="developer" id="tc-shell">
+        <div><div class="tool-tag">Developer</div><div class="tool-icon"><i class="bi bi-terminal"></i></div></div>
+        <h3>Shell AI Desktop App</h3>
+        <p>Download our lightweight Windows app that translates plain-English instructions into terminal commands. A smarter CLI assistant for developers and power users.</p>
+        <div class="tool-arrow">Download App <i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <!-- Coming Soon cards -->
+      <div class="tool-card coming-soon-card" data-cat="ai-career" style="opacity:0.55;cursor:not-allowed;">
+        <div><div class="tool-tag" style="background:rgba(100,116,139,0.15);color:var(--text-muted);">Coming Soon</div><div class="tool-icon" style="background:rgba(100,116,139,0.1);color:var(--text-muted);"><i class="bi bi-search"></i></div></div>
+        <h3 style="color:var(--text-secondary);">SEO Analyzer</h3>
+        <p>Audit any webpage for on-page SEO, keyword density, meta tags, and Core Web Vitals. Get actionable optimisation tips to rank higher on Google.</p>
+        <div style="font-size:0.82rem;color:var(--text-muted);">🔒 Coming Soon</div>
+      </div>
+
+      <div class="tool-card coming-soon-card" data-cat="fun-ai" style="opacity:0.55;cursor:not-allowed;">
+        <div><div class="tool-tag" style="background:rgba(100,116,139,0.15);color:var(--text-muted);">Coming Soon</div><div class="tool-icon" style="background:rgba(100,116,139,0.1);color:var(--text-muted);"><i class="bi bi-image"></i></div></div>
+        <h3 style="color:var(--text-secondary);">AI Image Generator</h3>
+        <p>Generate stunning images from text descriptions. Type your vision and our AI brings it to life in seconds — illustrations, art, product mockups and more.</p>
+        <div style="font-size:0.82rem;color:var(--text-muted);">🔒 Coming Soon</div>
+      </div>
+
+      <div class="tool-card coming-soon-card" data-cat="ai-career" style="opacity:0.55;cursor:not-allowed;">
+        <div><div class="tool-tag" style="background:rgba(100,116,139,0.15);color:var(--text-muted);">Coming Soon</div><div class="tool-icon" style="background:rgba(100,116,139,0.1);color:var(--text-muted);"><i class="bi bi-shield-check"></i></div></div>
+        <h3 style="color:var(--text-secondary);">Fraud Detector</h3>
+        <p>Paste any suspicious message, email, or link and get an AI-powered scam probability score with detailed reasoning to stay safe online.</p>
+        <div style="font-size:0.82rem;color:var(--text-muted);">🔒 Coming Soon</div>
+      </div>
+
+    </div>
+
+    <p id="no-results" style="display:none;text-align:center;color:var(--text-muted);padding:40px 0;">No tools found for this category.</p>
+  </section>
+
+</div>
+
+<style>
+.tools-page-header {
+  background: var(--bg-primary);
+  text-align: center;
+  padding: 80px 5% 0;
+  position: relative;
+  overflow: hidden;
+}
+.tools-header-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(99,102,241,0.14) 0%, transparent 70%);
+  pointer-events: none;
+}
+.tools-header-content { position: relative; z-index: 1; }
+.tools-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 32px;
+  padding-bottom: 40px;
+}
+.filter-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: var(--font-main);
+  padding: 8px 18px;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.filter-btn:hover, .filter-btn.active {
+  background: rgba(99,102,241,0.15);
+  border-color: rgba(99,102,241,0.4);
+  color: var(--accent-light);
+}
+.tool-card[style*="not-allowed"]:hover { transform: none; box-shadow: none; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('#tools-grid .tool-card');
+  const noResults = document.getElementById('no-results');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected','true');
+      const cat = btn.dataset.filter;
+      let visible = 0;
+      cards.forEach(card => {
+        const match = cat === 'all' || card.dataset.cat === cat;
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      noResults.style.display = visible === 0 ? 'block' : 'none';
+    });
+  });
+</script>
+{% endblock %}

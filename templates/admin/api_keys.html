@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}API Keys — Admin{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;background:var(--bg-primary);">
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:20px 5%;display:flex;align-items:center;justify-content:space-between;">
+    <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">API Keys Management</h1>
+    <a href="/admin_dashboard" style="font-size:0.85rem;color:var(--text-muted);text-decoration:none;">← Dashboard</a>
+  </div>
+  {% include 'admin/_admin_nav.html' ignore missing %}
+
+  <div style="max-width:1200px;margin:0 auto;padding:40px 5%;">
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;">
+      <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:600;">{{ keys|length }} API Keys</span>
+        <span style="font-size:0.82rem;color:var(--text-muted);">Free: {{ keys|selectattr('plan','eq','free')|list|length }} | Pro: {{ keys|selectattr('plan','eq','pro')|list|length }}</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border);">
+              {% for h in ['User','Key (masked)','Plan','Req Today','Total Req','Status','Actions'] %}
+              <th style="text-align:left;padding:12px 16px;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);">{{ h }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for k in keys %}
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.04);" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background=''">
+              <td style="padding:14px 16px;font-size:0.88rem;color:var(--text-secondary);">{{ k.user_email }}</td>
+              <td style="padding:14px 16px;font-family:monospace;font-size:0.82rem;color:var(--text-muted);display:flex;align-items:center;gap:6px;">
+                <span id="key-{{ k.id }}">{{ k.key[:8] }}...{{ k.key[-4:] }}</span>
+                <button onclick="copyKey('{{ k.key }}', this)" title="Copy full API Key" style="background:transparent;border:none;color:var(--text-muted);cursor:pointer;padding:2px 4px;font-size:0.8rem;transition:color 0.2s;">
+                  <i class="bi bi-clipboard"></i>
+                </button>
+              </td>
+              <td style="padding:14px 16px;">
+                <form action="/admin/api-keys/plan/{{ k.id }}" method="POST" style="margin:0;">
+                  <select name="plan" onchange="this.form.submit()" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-secondary);font-size:0.82rem;padding:4px 8px;border-radius:6px;cursor:pointer;">
+                    {% for plan in ['free','pro','enterprise'] %}
+                    <option value="{{ plan }}" {% if k.plan==plan %}selected{% endif %}>{{ plan|upper }}</option>
+                    {% endfor %}
+                  </select>
+                </form>
+              </td>
+              <td style="padding:14px 16px;font-size:0.88rem;color:var(--text-secondary);">{{ k.requests_today }} / {{ k.daily_limit }}</td>
+              <td style="padding:14px 16px;font-size:0.88rem;color:var(--text-secondary);">{{ k.total_requests }}</td>
+              <td style="padding:14px 16px;">
+                <span style="font-size:0.75rem;font-weight:600;padding:3px 10px;border-radius:99px;background:{% if k.is_active %}rgba(16,185,129,0.12){% else %}rgba(244,63,94,0.12){% endif %};color:{% if k.is_active %}var(--green){% else %}var(--rose){% endif %};">
+                  {{ 'Active' if k.is_active else 'Disabled' }}
+                </span>
+              </td>
+              <td style="padding:14px 16px;">
+                <form action="/admin/api-keys/toggle/{{ k.id }}" method="POST" style="margin:0;display:inline;">
+                  <button type="submit" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);font-size:0.78rem;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:var(--font-main);">
+                    {{ 'Disable' if k.is_active else 'Enable' }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="padding:32px;text-align:center;color:var(--text-muted);">No API keys found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function copyKey(fullKey, btn) {
+  navigator.clipboard.writeText(fullKey).then(() => {
+    let icon = btn.querySelector('i');
+    icon.className = 'bi bi-clipboard-check';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => {
+      icon.className = 'bi bi-clipboard';
+      btn.style.color = 'var(--text-muted)';
+    }, 2000);
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Analyzer — Parash Tools{% endblock %}
+{% block meta_desc %}Optimize your resume with AI! Get personalized interview questions, keyword gap analysis, and ATS-friendly tips.{% endblock %}
+
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Resume Analyzer",
+  "operatingSystem": "All",
+  "applicationCategory": "BusinessApplication",
+  "offers": {
+    "@type": "Offer",
+    "price": "0.00",
+    "priceCurrency": "USD"
+  },
+  "description": "AI-powered Resume Analyzer that provides actionable feedback and interview preparation."
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="tool-page-header">
+    <div class="container" style="text-align:center; padding-top:100px; padding-bottom: 30px;">
+        <h1 style="color:var(--text-primary); font-size:2.5rem; margin-bottom:10px;">Resume Analyzer 📄</h1>
+        <p style="color:var(--text-secondary); max-width:600px; margin:0 auto;">Upload your resume to get an AI-driven ATS score, strength analysis, and missing keywords.</p>
+    </div>
+</div>
+
+<div class="container" style="max-width:700px; margin-bottom: 80px;">
+    
+    <div class="upload-card">
+        <form id="uploadForm">
+            <div class="drop-zone" id="dropZone">
+                <i class="bi bi-cloud-arrow-up drop-icon"></i>
+                <h3 style="color:var(--text-primary); margin-bottom:5px;">Drag & Drop your Resume</h3>
+                <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:20px;">Supported formats: PDF, DOCX, TXT. Maximum size: 5MB.</p>
+                
+                <input type="file" id="resumeFile" accept=".pdf,.doc,.docx,.txt" class="file-input" hidden>
+                <label for="resumeFile" class="btn-secondary" style="display:inline-block; cursor:pointer;">Browse Files</label>
+                
+                <div id="fileNameDisplay" class="file-name-display" style="display:none; margin-top:15px; color:var(--accent-light); font-weight:600;"></div>
+            </div>
+            
+            <button type="submit" id="analyzeBtn" class="btn-primary" style="width:100%; margin-top:20px; padding:15px;" disabled>Analyze Resume</button>
+        </form>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" style="display:none; text-align:center; padding:40px 0;">
+        <div class="spinner"></div>
+        <p style="color:var(--text-secondary); margin-top:15px;">Analyzing your career trajectory... Please wait.</p>
+    </div>
+
+    <!-- Result Area -->
+    <div id="resultArea" class="result-card" style="display:none;"></div>
+</div>
+
+<style>
+.upload-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+.drop-zone {
+    border: 2px dashed rgba(99,102,241,0.3);
+    border-radius: var(--radius-md);
+    padding: 40px 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    background: rgba(99,102,241,0.02);
+}
+.drop-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(99,102,241,0.08);
+}
+.drop-icon {
+    font-size: 3rem;
+    color: var(--accent-light);
+    margin-bottom: 15px;
+    display: inline-block;
+}
+.result-card {
+    margin-top: 30px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    animation: slideUp 0.5s ease forwards;
+}
+.result-card h1, .result-card h2, .result-card h3 {
+    color: var(--text-primary);
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+.result-card ul {
+    padding-left: 20px;
+    margin-bottom: 15px;
+}
+.result-card strong {
+    color: var(--accent-light);
+}
+.result-card hr {
+    border-color: var(--border);
+    margin: 20px 0;
+}
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(99,102,241,0.2);
+    border-top: 4px solid var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('resumeFile');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const uploadForm = document.getElementById('uploadForm');
+    const loadingState = document.getElementById('loadingState');
+    const resultArea = document.getElementById('resultArea');
+
+    // Drag & Drop Handlers
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+    });
+    
+    dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length) {
+            fileInput.files = files;
+            handleFileSelect();
+        }
+    });
+
+    fileInput.addEventListener('change', handleFileSelect);
+
+    function handleFileSelect() {
+        if (fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            
+            // Client-side 5MB check
+            if (file.size > 5 * 1024 * 1024) {
+                alert("File is too large. Maximum size allowed is 5MB.");
+                fileInput.value = "";
+                analyzeBtn.disabled = true;
+                fileNameDisplay.style.display = "none";
+                return;
+            }
+
+            fileNameDisplay.textContent = `Selected: ${file.name}`;
+            fileNameDisplay.style.display = "block";
+            analyzeBtn.disabled = false;
+        }
+    }
+
+    uploadForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        let formData = new FormData();
+        formData.append("file", file);
+
+        analyzeBtn.disabled = true;
+        document.querySelector('.upload-card').style.display = "none";
+        loadingState.style.display = "block";
+        resultArea.style.display = "none";
+
+        try {
+            const response = await fetch("/ai/upload", {
+                method: "POST",
+                body: formData
+            });
+            const data = await response.json();
+            
+            loadingState.style.display = "none";
+            document.querySelector('.upload-card').style.display = "block";
+            
+            if (data.error) {
+                resultArea.innerHTML = `<div style="color:#f43f5e;text-align:center;"><i class="bi bi-exclamation-triangle" style="font-size:2rem;"></i><p>${data.error}</p></div>`;
+            } else {
+                resultArea.innerHTML = data.result; // Backend returns parsed markdown HTML
+            }
+            resultArea.style.display = "block";
+            analyzeBtn.disabled = false;
+        } catch (error) {
+            loadingState.style.display = "none";
+            document.querySelector('.upload-card').style.display = "block";
+            analyzeBtn.disabled = false;
+            
+            resultArea.innerHTML = `<div style="color:#f43f5e;text-align:center;"><i class="bi bi-wifi-off" style="font-size:2rem;"></i><p>Network Error. Please try again.</p></div>`;
+            resultArea.style.display = "block";
+        }
+    });
+</script>
+{% endblock %}

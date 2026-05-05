@@ -1,0 +1,33 @@
+# Environments
+env/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Flask & Deployment
+flask_session/
+instance/
+
+# Secrets (CRITICAL)
+.env
+service_account.json
+cookies.txt
+
+# Media & Uploads
+uploads/
+*.sqlite3
+*.db
+
+# OS Files
+.DS_Store
+Thumbs.db
+wb/
+t.py
+
+static/download/
+*.mp4
+*.exe
+env/
+__pycache__/

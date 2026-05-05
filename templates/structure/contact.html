@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — Parash Tools{% endblock %}
+{% block meta_desc %}Get in touch with Parash Tools. Report bugs, suggest new tools, or send feedback.{% endblock %}
+{% block og_url %}/contact{% endblock %}
+{% block extra_meta %}<link rel="canonical" href="{{ SITE_DOMAIN }}/contact">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;">
+  <div style="background:var(--bg-primary);padding:72px 5% 56px;text-align:center;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(99,102,241,0.12) 0%,transparent 70%);pointer-events:none;"></div>
+    <div style="position:relative;z-index:1;">
+      <span class="section-label">Get in Touch</span>
+      <h1 class="section-title" style="margin-bottom:14px;">Contact Parash Tools</h1>
+      <p style="color:var(--text-secondary);max-width:480px;margin:0 auto;">Have feedback, a bug report, or a tool idea? We'd love to hear from you.</p>
+    </div>
+  </div>
+
+  <section style="background:var(--bg-secondary);padding:64px 5%;">
+    <div class="contact-grid">
+      <div>
+        <h2 style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;margin-bottom:20px;">Let's Talk</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:32px;">Whether you've found a bug, want to suggest a new tool, need help, or just want to say hi — drop us a message. We read every single one.</p>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          {% for icon, title, val in [('envelope','Email','{{ SITE_EMAIL }}'),('clock','Response Time','Within 24–48 hours'),('lightbulb','Tool Suggestions','We build tools suggested by users')] %}
+          <div style="display:flex;gap:14px;align-items:flex-start;">
+            <div style="width:42px;height:42px;border-radius:12px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="bi bi-{{ icon }}" style="color:var(--accent-light);font-size:1.1rem;"></i>
+            </div>
+            <div><div style="font-weight:600;font-size:0.92rem;margin-bottom:3px;">{{ title }}</div><div style="color:var(--text-secondary);font-size:0.88rem;">{{ val }}</div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px;">
+        <form action="/contact" method="POST" id="contact-form">
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            {% for fid, fname, ftype, fph in [('cf-name','name','text','Your name'),('cf-email','email','email','your@email.com')] %}
+            <div>
+              <label for="{{ fid }}" style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">{{ fid.split('-')[1]|capitalize }}</label>
+              <input id="{{ fid }}" name="{{ fname }}" type="{{ ftype }}" required placeholder="{{ fph }}" class="form-input">
+            </div>
+            {% endfor %}
+            <div>
+              <label for="cf-subject" style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Subject</label>
+              <select id="cf-subject" name="subject" class="form-input">
+                <option>General Question</option><option>Bug Report</option><option>Tool Suggestion</option><option>Feedback</option><option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="cf-msg" style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">Message</label>
+              <textarea id="cf-msg" name="message" required rows="5" placeholder="What's on your mind?" class="form-input" style="resize:vertical;"></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;" id="contact-submit-btn">
+              <i class="bi bi-send"></i> Send Message
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+.contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; max-width:960px; margin:0 auto; align-items:start; }
+.form-input { width:100%; background:var(--bg-secondary); border:1px solid var(--border); color:var(--text-primary); font-size:0.93rem; font-family:var(--font-main); padding:11px 14px; border-radius:var(--radius-sm); outline:none; transition:border-color var(--transition); }
+.form-input:focus { border-color:rgba(99,102,241,0.5); }
+@media(max-width:680px){ .contact-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}

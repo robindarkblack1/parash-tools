@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Activity Log — Admin Panel{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;background:var(--bg-primary);">
+
+  <!-- TOPBAR -->
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:20px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Admin Panel</span>
+      <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Activity Log</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:0.85rem;color:var(--text-muted);">{{ session.get('email') }}</span>
+      <a href="/logout_admin" style="background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:var(--rose);font-size:0.82rem;padding:7px 14px;border-radius:var(--radius-sm);text-decoration:none;">Logout</a>
+    </div>
+  </div>
+
+  <!-- ADMIN NAV -->
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:0 5%;display:flex;gap:0;overflow-x:auto;">
+    {% for href, icon, label, active in [
+      ('/admin_dashboard','house-fill','Dashboard', False),
+      ('/admin/records','people-fill','Users', False),
+      ('/admin/api-keys','key-fill','API Keys', False),
+      ('/admin/tools','tools','Tools', False),
+      ('/admin/login_history','clock-history','Login History', False),
+      ('/admin/activity','activity','Activity Log', True),
+    ] %}
+    <a href="{{ href }}" style="display:flex;align-items:center;gap:7px;padding:14px 18px;font-size:0.88rem;font-weight:500;color:{% if active %}var(--accent-light){% else %}var(--text-muted){% endif %};text-decoration:none;border-bottom:2px solid {% if active %}var(--accent){% else %}transparent{% endif %};white-space:nowrap;transition:all var(--transition);">
+      <i class="bi bi-{{ icon }}"></i> {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto;padding:40px 5%;">
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;">
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;text-align:left;">
+          <thead>
+            <tr style="background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border);">
+              <th style="padding:16px 20px;font-size:0.8rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Timestamp</th>
+              <th style="padding:16px 20px;font-size:0.8rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">User</th>
+              <th style="padding:16px 20px;font-size:0.8rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in logs %}
+            <tr style="border-bottom:1px solid var(--border);transition:background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+              <td style="padding:16px 20px;font-size:0.88rem;color:var(--text-muted);white-space:nowrap;">
+                {{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+              </td>
+              <td style="padding:16px 20px;font-size:0.9rem;color:var(--text-primary);font-weight:500;">
+                {{ log.user_email }}
+              </td>
+              <td style="padding:16px 20px;font-size:0.9rem;color:var(--text-secondary);">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="width:6px;height:6px;background:{% if 'failed' in log.action.lower() or 'blocked' in log.action.lower() %}var(--rose){% else %}var(--accent){% endif %};border-radius:50%;"></div>
+                  {{ log.action }}
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align:center;padding:40px;color:var(--text-muted);">No activity logs found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

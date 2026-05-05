@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — Parash Tools{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<div class="admin-auth-page">
+
+  <div class="admin-auth-box">
+    
+    <div class="admin-auth-header">
+      <div class="admin-auth-icon">
+        <i class="bi bi-shield-lock-fill"></i>
+      </div>
+      <h1 class="admin-auth-title">Admin Access</h1>
+      <p class="admin-auth-sub">Restricted area. Please sign in to continue.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat, msg in messages %}
+    <div class="auth-alert auth-alert-{{ cat }}">
+      <i class="bi bi-{{ 'check-circle' if cat=='success' else 'exclamation-circle' }}"></i> {{ msg }}
+    </div>
+    {% endfor %}{% endif %}{% endwith %}
+
+    {% if error %}
+    <div class="auth-alert auth-alert-error">
+      <i class="bi bi-exclamation-circle"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <form action="/admin" method="POST" id="admin-login-form">
+      <div class="form-group">
+        <label class="form-label" for="email">Admin Email</label>
+        <div class="input-wrap">
+          <i class="bi bi-person-badge input-icon"></i>
+          <input class="form-input" type="email" id="email" name="email" required placeholder="admin@domain.com" autofocus autocomplete="username">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:28px;">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrap">
+          <i class="bi bi-key-fill input-icon"></i>
+          <input class="form-input" type="password" id="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="pw-toggle" onclick="togglePw('password',this)" aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="auth-btn" id="login-btn">
+        <span id="login-btn-text"><i class="bi bi-box-arrow-in-right"></i> Authenticate</span>
+        <span id="login-btn-loading" style="display:none;"><i class="bi bi-arrow-repeat spin"></i> Verifying…</span>
+      </button>
+    </form>
+    
+    <div class="admin-auth-footer">
+      <p><i class="bi bi-info-circle"></i> This page is protected by rate limiting and IP whitelisting.</p>
+      <a href="/">← Return to Public Site</a>
+    </div>
+
+  </div>
+
+  <!-- Animated background elements -->
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+</div>
+
+<style>
+.admin-auth-page { display:flex; min-height:100vh; padding-top:68px; align-items:center; justify-content:center; background-color: #0b0f19; background-image: radial-gradient(circle at center, #111827 0%, #030712 100%); position:relative; overflow:hidden; }
+.bg-shape { position:absolute; filter:blur(80px); opacity:0.3; pointer-events:none; z-index:0; }
+.shape-1 { width:400px; height:400px; background:var(--rose); border-radius:50%; top:-100px; right:-100px; animation: float1 15s ease-in-out infinite alternate; }
+.shape-2 { width:500px; height:500px; background:var(--accent); border-radius:50%; bottom:-200px; left:-200px; animation: float2 20s ease-in-out infinite alternate; }
+@keyframes float1 { 0% { transform:translate(0,0) scale(1); } 100% { transform:translate(-100px,50px) scale(1.1); } }
+@keyframes float2 { 0% { transform:translate(0,0) scale(1); } 100% { transform:translate(100px,-50px) scale(0.9); } }
+
+.admin-auth-box { width:100%; max-width:400px; background:rgba(17,24,39,0.7); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.08); border-radius:var(--radius-xl); padding:40px 32px; z-index:1; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+.admin-auth-header { text-align:center; margin-bottom:32px; }
+.admin-auth-icon { width:64px; height:64px; background:rgba(244,63,94,0.1); border:1px solid rgba(244,63,94,0.2); border-radius:18px; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; box-shadow:inset 0 0 20px rgba(244,63,94,0.05), 0 0 15px rgba(244,63,94,0.2); }
+.admin-auth-icon i { font-size:1.8rem; color:var(--rose); }
+.admin-auth-title { font-family:var(--font-display); font-size:1.5rem; font-weight:700; color:var(--text-primary); margin-bottom:6px; letter-spacing:-0.02em; }
+.admin-auth-sub { color:var(--text-muted); font-size:0.88rem; }
+
+.auth-alert { display:flex; align-items:center; gap:8px; padding:12px 16px; border-radius:var(--radius-sm); font-size:0.88rem; margin-bottom:20px; }
+.auth-alert-success { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); color:#34d399; }
+.auth-alert-error   { background:rgba(244,63,94,0.1); border:1px solid rgba(244,63,94,0.25); color:#fb7185; }
+
+.form-group { margin-bottom:20px; }
+.form-label { display:block; font-size:0.82rem; font-weight:600; color:var(--text-secondary); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em; }
+.input-wrap { position:relative; display:flex; align-items:center; }
+.input-icon { position:absolute; left:14px; color:var(--text-muted); font-size:1rem; pointer-events:none; }
+.form-input { width:100%; background:rgba(0,0,0,0.2); border:1.5px solid rgba(255,255,255,0.1); color:var(--text-primary); font-size:0.95rem; font-family:var(--font-main); padding:13px 14px 13px 44px; border-radius:var(--radius-sm); outline:none; transition:all var(--transition); box-sizing:border-box; }
+.form-input:focus { border-color:rgba(244,63,94,0.5); box-shadow:0 0 0 3px rgba(244,63,94,0.15); background:rgba(0,0,0,0.4); }
+.pw-toggle { position:absolute; right:12px; background:transparent; border:none; color:var(--text-muted); cursor:pointer; padding:4px; font-size:0.95rem; display:flex; transition:color 0.2s; }
+.pw-toggle:hover { color:var(--text-secondary); }
+
+.auth-btn { width:100%; padding:14px; border:none; border-radius:var(--radius-sm); background:linear-gradient(135deg,var(--rose),#e11d48); color:#fff; font-family:var(--font-main); font-size:0.95rem; font-weight:600; letter-spacing:0.03em; cursor:pointer; transition:all var(--transition); display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 15px rgba(225,29,72,0.3); }
+.auth-btn:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(225,29,72,0.4); }
+.auth-btn:active { transform:translateY(0); box-shadow:0 2px 10px rgba(225,29,72,0.3); }
+
+.admin-auth-footer { margin-top:32px; text-align:center; border-top:1px solid rgba(255,255,255,0.05); padding-top:20px; }
+.admin-auth-footer p { font-size:0.75rem; color:rgba(255,255,255,0.3); margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:5px; }
+.admin-auth-footer a { font-size:0.85rem; color:var(--text-muted); text-decoration:none; transition:color 0.2s; }
+.admin-auth-footer a:hover { color:var(--text-primary); text-decoration:underline; }
+
+.spin { animation:spin 1s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+</style>
+
+<script>
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  const icon = btn.querySelector('i');
+  if (inp.type === 'password') { inp.type = 'text'; icon.className = 'bi bi-eye-slash'; }
+  else { inp.type = 'password'; icon.className = 'bi bi-eye'; }
+}
+
+document.getElementById('admin-login-form').addEventListener('submit', function() {
+  document.getElementById('login-btn-text').style.display = 'none';
+  document.getElementById('login-btn-loading').style.display = 'flex';
+  document.getElementById('login-btn').disabled = true;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Verify Your Email — Parash Tools{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;background:var(--bg-primary);display:flex;align-items:center;justify-content:center;padding:80px 20px;">
+
+  <div style="width:100%;max-width:440px;">
+
+    <!-- Icon -->
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="width:72px;height:72px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="bi bi-envelope-check" style="font-size:2rem;color:var(--accent-light);"></i>
+      </div>
+      <h1 style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;margin-bottom:8px;">Check your inbox</h1>
+      <p style="color:var(--text-muted);font-size:0.92rem;">We sent a 6-digit code to</p>
+      <p style="color:var(--text-primary);font-weight:600;font-size:0.95rem;">{{ email }}</p>
+    </div>
+
+    <!-- Card -->
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-xl);padding:36px;">
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+      <div class="auth-alert auth-alert-{{ cat }}" style="margin-bottom:20px;">
+        <i class="bi bi-{{ 'check-circle' if cat=='success' else 'exclamation-circle' }}"></i> {{ msg }}
+      </div>
+      {% endfor %}{% endif %}{% endwith %}
+
+      <form action="/verify" method="POST" id="verify-form">
+
+        <label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:12px;">Enter 6-digit OTP</label>
+
+        <!-- OTP Input Boxes -->
+        <div id="otp-boxes" style="display:flex;gap:10px;justify-content:center;margin-bottom:24px;">
+          {% for i in range(6) %}
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]"
+            class="otp-box" id="otp-{{ i }}" autocomplete="{% if i==0 %}one-time-code{% else %}off{% endif %}"
+            style="width:52px;height:56px;text-align:center;font-size:1.4rem;font-weight:700;font-family:monospace;background:var(--bg-secondary);border:1.5px solid var(--border);color:var(--text-primary);border-radius:12px;outline:none;transition:all var(--transition);"
+            onfocus="this.style.borderColor='rgba(99,102,241,0.6)';this.style.boxShadow='0 0 0 3px rgba(99,102,241,0.12)'"
+            onblur="this.style.borderColor='var(--border)';this.style.boxShadow='none'">
+          {% endfor %}
+          <input type="hidden" name="otp" id="otp-hidden">
+        </div>
+
+        <!-- Countdown -->
+        <div style="text-align:center;margin-bottom:20px;">
+          <span style="font-size:0.82rem;color:var(--text-muted);">Code expires in </span>
+          <span id="timer" style="font-weight:700;color:var(--accent-light);">10:00</span>
+        </div>
+
+        <button type="submit" class="auth-btn" id="verify-btn">
+          <span id="vbtn-text"><i class="bi bi-shield-check"></i> Verify & Continue</span>
+          <span id="vbtn-loading" style="display:none;"><i class="bi bi-arrow-repeat spin"></i> Verifying…</span>
+        </button>
+      </form>
+
+      <div style="text-align:center;margin-top:20px;">
+        <span style="font-size:0.84rem;color:var(--text-muted);">Didn't receive the code?</span><br>
+        <form action="/verify/resend" method="POST" style="display:inline;margin-top:6px;">
+          <button type="submit" id="resend-btn"
+            style="background:transparent;border:none;color:var(--accent-light);font-size:0.84rem;font-weight:600;font-family:var(--font-main);cursor:pointer;padding:6px 0;text-decoration:underline;">
+            Resend OTP
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <p style="text-align:center;margin-top:20px;font-size:0.82rem;color:var(--text-muted);">
+      Wrong email? <a href="/signup" style="color:var(--accent-light);">Start over</a>
+    </p>
+  </div>
+</div>
+
+<style>
+.auth-alert { display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:var(--radius-sm);font-size:0.88rem; }
+.auth-alert-success { background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#34d399; }
+.auth-alert-error   { background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);color:#fb7185; }
+.auth-btn { width:100%;padding:13px;border:none;border-radius:var(--radius-sm);background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;font-family:var(--font-main);font-size:0.95rem;font-weight:600;cursor:pointer;transition:all var(--transition);display:flex;align-items:center;justify-content:center;gap:8px; }
+.auth-btn:hover { transform:translateY(-1px);box-shadow:0 6px 24px rgba(99,102,241,0.35); }
+.spin { animation:spin 1s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.otp-box::-webkit-inner-spin-button { display:none; }
+</style>
+
+<script>
+// OTP box navigation
+const boxes = document.querySelectorAll('.otp-box');
+boxes.forEach((box, i) => {
+  box.addEventListener('input', e => {
+    const val = e.target.value.replace(/\D/g,'');
+    e.target.value = val;
+    if (val && i < boxes.length - 1) boxes[i+1].focus();
+    updateHidden();
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !e.target.value && i > 0) boxes[i-1].focus();
+  });
+  box.addEventListener('paste', e => {
+    e.preventDefault();
+    const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+    paste.split('').forEach((ch, j) => { if (boxes[i+j]) boxes[i+j].value = ch; });
+    updateHidden();
+    if (boxes[Math.min(i + paste.length, 5)]) boxes[Math.min(i + paste.length, 5)].focus();
+  });
+});
+
+function updateHidden() {
+  document.getElementById('otp-hidden').value = Array.from(boxes).map(b=>b.value).join('');
+}
+
+// Countdown timer (10 min)
+let secs = 600;
+const timerEl = document.getElementById('timer');
+const interval = setInterval(() => {
+  if (--secs <= 0) { clearInterval(interval); timerEl.textContent = 'Expired'; timerEl.style.color='var(--rose)'; return; }
+  timerEl.textContent = Math.floor(secs/60).toString().padStart(2,'0') + ':' + (secs%60).toString().padStart(2,'0');
+  if (secs < 60) timerEl.style.color = 'var(--rose)';
+}, 1000);
+
+document.getElementById('verify-form').addEventListener('submit', function(e) {
+  const otp = document.getElementById('otp-hidden').value;
+  if (otp.length < 6) { e.preventDefault(); alert('Please enter all 6 digits.'); return; }
+  document.getElementById('vbtn-text').style.display = 'none';
+  document.getElementById('vbtn-loading').style.display = 'flex';
+  document.getElementById('verify-btn').disabled = true;
+});
+
+// Auto-focus first box
+boxes[0].focus();
+</script>
+{% endblock %}

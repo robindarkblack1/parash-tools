@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — Parash Tools{% endblock %}
+{% block meta_desc %}Read the Parash Tools privacy policy. Learn how we handle your data, what we collect, and how we protect your privacy.{% endblock %}
+{% block og_url %}/privacy-policy{% endblock %}
+{% block extra_meta %}<link rel="canonical" href="{{ SITE_DOMAIN }}/privacy-policy"><meta name="robots" content="index,follow">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;background:var(--bg-primary);">
+  <div style="padding:72px 5% 40px;text-align:center;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(99,102,241,0.1) 0%,transparent 70%);pointer-events:none;"></div>
+    <div style="position:relative;z-index:1;">
+      <span class="section-label">Legal</span>
+      <h1 class="section-title" style="margin-bottom:12px;">Privacy Policy</h1>
+      <p style="color:var(--text-muted);font-size:0.9rem;">Last updated: May 2025</p>
+    </div>
+  </div>
+
+  <section style="padding:0 5% 80px;">
+    <div style="max-width:780px;margin:0 auto;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-xl);padding:48px;">
+      <div class="legal-body">
+
+        <h2>1. Introduction</h2>
+        <p>Welcome to <strong>Parash Tools</strong> ("we", "us", "our"). We are committed to protecting your personal information. This Privacy Policy explains what data we collect, how we use it, and your rights regarding it.</p>
+
+        <h2>2. Information We Collect</h2>
+        <h3>Information you provide</h3>
+        <ul>
+          <li><strong>Account registration:</strong> Name and email address when you sign up for a free account.</li>
+          <li><strong>Contact forms:</strong> Name, email, and message when you contact us.</li>
+        </ul>
+        <h3>Information collected automatically</h3>
+        <ul>
+          <li>Basic server logs (IP address, browser type, pages visited) for security and performance monitoring.</li>
+          <li>Session cookies to keep you logged in. No third-party tracking cookies are used.</li>
+        </ul>
+
+        <h2>3. How We Use Your Information</h2>
+        <ul>
+          <li>To operate and improve Parash Tools services.</li>
+          <li>To respond to your support requests and feedback.</li>
+          <li>To send important service updates (if you have an account).</li>
+          <li>To prevent abuse, spam and security threats.</li>
+        </ul>
+
+        <h2>4. Files and AI Conversations</h2>
+        <p><strong>We do not permanently store files you download or upload.</strong> Files processed by our downloader tools are deleted from our servers immediately after delivery. AI conversations (resume analysis, mentor chat, dream interpretation) are processed in real-time and are <strong>not saved or logged</strong> to any database.</p>
+
+        <h2>5. Third-Party Services</h2>
+        <p>Our AI tools are powered by <strong>Google Gemini API</strong>. Input you provide to AI tools is sent to Google's servers for processing under Google's privacy policy. We recommend not sharing sensitive personal information in AI prompts.</p>
+
+        <h2>6. Data Sharing</h2>
+        <p>We do <strong>not sell, rent, or share</strong> your personal data with any third party for marketing purposes. Data is only shared where required by law.</p>
+
+        <h2>7. Data Retention</h2>
+        <ul>
+          <li>Account data is retained as long as you have an account.</li>
+          <li>You can request deletion of your account and associated data at any time by emailing {{ SITE_EMAIL }}.</li>
+          <li>Server logs are retained for up to 30 days for security purposes.</li>
+        </ul>
+
+        <h2>8. Cookies</h2>
+        <p>We use session cookies only to maintain your login state. We do not use advertising or analytics cookies. You can disable cookies in your browser settings, but some features (like staying logged in) may not function.</p>
+
+        <h2>9. Children's Privacy</h2>
+        <p>Parash Tools is not directed at children under the age of 13. We do not knowingly collect personal information from children.</p>
+
+        <h2>10. Your Rights</h2>
+        <p>You have the right to access, correct, or delete your personal data. Contact us at <strong>{{ SITE_EMAIL }}</strong> to exercise these rights.</p>
+
+        <h2>11. Changes to This Policy</h2>
+        <p>We may update this policy occasionally. Material changes will be indicated by updating the "Last updated" date. Continued use of Parash Tools after changes constitutes acceptance.</p>
+
+        <h2>12. Contact</h2>
+        <p>Questions about this policy? Email us at <strong>{{ SITE_EMAIL }}</strong> or use our <a href="/contact" style="color:var(--accent-light);">contact page</a>.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+.legal-body { color: var(--text-secondary); line-height: 1.8; }
+.legal-body h2 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.legal-body h3 { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); margin: 18px 0 8px; }
+.legal-body p { margin-bottom: 14px; }
+.legal-body ul { padding-left: 20px; margin-bottom: 14px; }
+.legal-body ul li { margin-bottom: 6px; }
+.legal-body h2:first-child { margin-top: 0; }
+</style>
+{% endblock %}

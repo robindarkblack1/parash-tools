@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Manage Tools — Admin Panel{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;background:var(--bg-primary);">
+
+  <!-- TOPBAR -->
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:20px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Admin Panel</span>
+      <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Manage Tools</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:0.85rem;color:var(--text-muted);">{{ session.get('email') }}</span>
+      <a href="/logout_admin" style="background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:var(--rose);font-size:0.82rem;padding:7px 14px;border-radius:var(--radius-sm);text-decoration:none;">Logout</a>
+    </div>
+  </div>
+
+  <!-- ADMIN NAV -->
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:0 5%;display:flex;gap:0;overflow-x:auto;">
+    {% for href, icon, label, active in [
+      ('/admin_dashboard','house-fill','Dashboard', False),
+      ('/admin/records','people-fill','Users', False),
+      ('/admin/api-keys','key-fill','API Keys', False),
+      ('/admin/tools','tools','Tools', True),
+      ('/admin/login_history','clock-history','Login History', False),
+      ('/admin/activity','activity','Activity Log', False),
+    ] %}
+    <a href="{{ href }}" style="display:flex;align-items:center;gap:7px;padding:14px 18px;font-size:0.88rem;font-weight:500;color:{% if active %}var(--accent-light){% else %}var(--text-muted){% endif %};text-decoration:none;border-bottom:2px solid {% if active %}var(--accent){% else %}transparent{% endif %};white-space:nowrap;transition:all var(--transition);">
+      <i class="bi bi-{{ icon }}"></i> {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto;padding:40px 5%;">
+
+    <p style="color:var(--text-muted);font-size:0.95rem;margin-bottom:24px;">Enable or disable tools globally. Disabled tools will show a maintenance message to users.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
+      {% for tool in tools %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;display:flex;align-items:center;justify-content:space-between;transition:border-color 0.2s;" onmouseover="this.style.borderColor='rgba(99,102,241,0.3)'" onmouseout="this.style.borderColor='var(--border)'">
+        
+        <div>
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--text-primary);margin-bottom:6px;">{{ tool.description or tool.tool_name }}</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);font-family:monospace;background:rgba(255,255,255,0.05);padding:2px 6px;border-radius:4px;display:inline-block;">{{ tool.tool_name }}</div>
+        </div>
+
+        <form action="/admin/tools/toggle/{{ tool.id }}" method="POST" style="margin:0;">
+          <button type="submit" style="background:transparent;border:none;cursor:pointer;padding:0;">
+            <div style="width:50px;height:26px;border-radius:99px;position:relative;transition:background 0.3s;
+              background:{% if tool.is_active %}var(--green){% else %}rgba(255,255,255,0.1){% endif %};">
+              <div style="width:22px;height:22px;background:#fff;border-radius:50%;position:absolute;top:2px;transition:left 0.3s;
+                left:{% if tool.is_active %}26px{% else %}2px{% endif %};box-shadow:0 2px 4px rgba(0,0,0,0.2);"></div>
+            </div>
+          </button>
+        </form>
+
+      </div>
+      {% else %}
+      <p style="color:var(--text-muted);">No tools registered in database.</p>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

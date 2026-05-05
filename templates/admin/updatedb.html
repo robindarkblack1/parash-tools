@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Update User — Admin Panel{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;background:var(--bg-primary);">
+
+  <!-- TOPBAR -->
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:20px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Admin Panel</span>
+      <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Update User</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:0.85rem;color:var(--text-muted);">{{ session.get('email') }}</span>
+      <a href="/logout_admin" style="background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:var(--rose);font-size:0.82rem;padding:7px 14px;border-radius:var(--radius-sm);text-decoration:none;">Logout</a>
+    </div>
+  </div>
+
+  <div style="max-width:500px;margin:40px auto;padding:0 20px;">
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+
+      <form action="/admin/update/{{ user.sno }}" method="POST">
+        <div style="margin-bottom:20px;">
+          <label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;">Full Name</label>
+          <input type="text" name="name" value="{{ user.name }}" required style="width:100%;background:rgba(0,0,0,0.2);border:1px solid var(--border);color:var(--text-primary);padding:12px 14px;border-radius:var(--radius-sm);outline:none;font-size:0.95rem;box-sizing:border-box;">
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;">Email Address</label>
+          <input type="email" name="email" value="{{ user.email }}" required style="width:100%;background:rgba(0,0,0,0.2);border:1px solid var(--border);color:var(--text-primary);padding:12px 14px;border-radius:var(--radius-sm);outline:none;font-size:0.95rem;box-sizing:border-box;">
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;">Password</label>
+          <input type="text" name="password" value="{{ user.password }}" required style="width:100%;background:rgba(0,0,0,0.2);border:1px solid var(--border);color:var(--text-primary);padding:12px 14px;border-radius:var(--radius-sm);outline:none;font-size:0.95rem;box-sizing:border-box;">
+        </div>
+
+        <div style="margin-bottom:28px;">
+          <label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;">System Role</label>
+          <select name="role" required style="width:100%;background:rgba(0,0,0,0.2);border:1px solid var(--border);color:var(--text-primary);padding:12px 14px;border-radius:var(--radius-sm);outline:none;font-size:0.95rem;box-sizing:border-box;-webkit-appearance:none;appearance:none;">
+            <option value="user" {% if user.role == 'user' %}selected{% endif %}>User (Basic Access)</option>
+            <option value="editor" {% if user.role == 'editor' %}selected{% endif %}>Editor (Limited Admin)</option>
+            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin (Full Control)</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:12px;">
+          <a href="/admin/records" style="flex:1;text-align:center;padding:12px;background:transparent;border:1px solid var(--border);color:var(--text-primary);text-decoration:none;border-radius:var(--radius-sm);font-weight:600;">Cancel</a>
+          <button type="submit" style="flex:2;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-weight:600;font-size:0.95rem;cursor:pointer;"><i class="bi bi-save"></i> Update User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

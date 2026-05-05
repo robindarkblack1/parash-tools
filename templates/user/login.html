@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Parash Tools{% endblock %}
+{% block meta_desc %}Sign in to your Parash Tools account to access your API key and dashboard.{% endblock %}
+{% block extra_meta %}<meta name="robots" content="index,follow">{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-left-inner">
+      <a href="/" class="auth-logo"><span class="logo-dot"></span> Parash Tools</a>
+      <h2 class="auth-pitch">Welcome back, developer.</h2>
+      <p class="auth-pitch-sub">Your AI toolkit is waiting for you.</p>
+      <div class="auth-feature-list">
+        {% for icon, text in [
+          ('bi-speedometer2','Dashboard & API key management'),
+          ('bi-graph-up','Usage analytics & request history'),
+          ('bi-grid-3x3-gap','Access to all 8+ free tools'),
+          ('bi-book','Full API documentation'),
+        ] %}
+        <div class="auth-feature"><i class="bi {{ icon }}"></i><span>{{ text }}</span></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <h1 class="auth-title">Sign In</h1>
+        <p class="auth-sub">New here? <a href="/signup" class="auth-link">Create a free account →</a></p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+      <div class="auth-alert auth-alert-{{ cat }}">
+        <i class="bi bi-{{ 'check-circle' if cat=='success' else 'exclamation-circle' }}"></i> {{ msg }}
+      </div>
+      {% endfor %}{% endif %}{% endwith %}
+
+      <form action="/login" method="POST" id="login-form" novalidate>
+        {% if request.args.get('next') %}
+        <input type="hidden" name="next" value="{{ request.args.get('next') }}">
+        {% endif %}
+
+        <div class="form-group">
+          <label class="form-label" for="li-email">Email Address</label>
+          <div class="input-wrap">
+            <i class="bi bi-envelope input-icon"></i>
+            <input class="form-input" type="email" id="li-email" name="email" required
+              placeholder="rahul@example.com" autocomplete="email" autofocus>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+            <label class="form-label" for="li-pass" style="margin-bottom:0;">Password</label>
+            <a href="/reset_password" class="auth-link" style="font-size:0.8rem;">Forgot password?</a>
+          </div>
+          <div class="input-wrap">
+            <i class="bi bi-lock input-icon"></i>
+            <input class="form-input" type="password" id="li-pass" name="password" required
+              placeholder="Your password" autocomplete="current-password">
+            <button type="button" class="pw-toggle" onclick="togglePw('li-pass',this)" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="auth-btn" id="login-btn">
+          <span id="login-btn-text"><i class="bi bi-box-arrow-in-right"></i> Sign In</span>
+          <span id="login-btn-loading" style="display:none;"><i class="bi bi-arrow-repeat spin"></i> Signing in…</span>
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <div style="text-align:center;">
+        <a href="/signup" class="auth-btn" style="background:var(--bg-secondary);border:1px solid var(--border);color:var(--text-secondary);text-decoration:none;">
+          <i class="bi bi-person-plus"></i> Create free account
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.auth-page { display:flex; min-height:100vh; padding-top:68px; }
+.auth-left { flex:1;background:linear-gradient(135deg,#0d1121 0%,#1a1f3a 100%);border-right:1px solid rgba(99,102,241,0.15);padding:60px 48px;display:flex;align-items:center;position:relative;overflow:hidden; }
+.auth-left::before { content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 30% 50%,rgba(99,102,241,0.12) 0%,transparent 70%);pointer-events:none; }
+.auth-left-inner { position:relative;z-index:1;max-width:380px; }
+.auth-logo { display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--text-primary);margin-bottom:40px; }
+.logo-dot { width:10px;height:10px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px rgba(99,102,241,0.6); }
+.auth-pitch { font-family:var(--font-display);font-size:1.8rem;font-weight:700;line-height:1.25;margin-bottom:12px; }
+.auth-pitch-sub { color:var(--text-muted);font-size:0.9rem;margin-bottom:36px; }
+.auth-feature-list { display:flex;flex-direction:column;gap:14px; }
+.auth-feature { display:flex;align-items:center;gap:12px;color:var(--text-secondary);font-size:0.88rem; }
+.auth-feature i { color:var(--accent-light);font-size:1rem;width:20px;text-align:center; }
+.auth-right { flex:1;background:var(--bg-primary);display:flex;align-items:center;justify-content:center;padding:40px 24px; }
+.auth-card { width:100%;max-width:400px; }
+.auth-card-header { margin-bottom:28px; }
+.auth-title { font-family:var(--font-display);font-size:1.6rem;font-weight:700;margin-bottom:6px; }
+.auth-sub { color:var(--text-muted);font-size:0.88rem; }
+.auth-link { color:var(--accent-light);text-decoration:none;font-weight:500; }
+.auth-link:hover { text-decoration:underline; }
+.auth-alert { display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:var(--radius-sm);font-size:0.88rem;margin-bottom:20px; }
+.auth-alert-success { background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#34d399; }
+.auth-alert-error   { background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);color:#fb7185; }
+.form-group { margin-bottom:20px; }
+.form-label { display:block;font-size:0.82rem;font-weight:600;color:var(--text-secondary); }
+.input-wrap { position:relative;display:flex;align-items:center; }
+.input-icon { position:absolute;left:14px;color:var(--text-muted);font-size:0.9rem;pointer-events:none; }
+.form-input { width:100%;background:var(--bg-secondary);border:1.5px solid var(--border);color:var(--text-primary);font-size:0.93rem;font-family:var(--font-main);padding:12px 14px 12px 40px;border-radius:var(--radius-sm);outline:none;transition:all var(--transition);box-sizing:border-box; }
+.form-input:focus { border-color:rgba(99,102,241,0.55);box-shadow:0 0 0 3px rgba(99,102,241,0.1); }
+.pw-toggle { position:absolute;right:12px;background:transparent;border:none;color:var(--text-muted);cursor:pointer;padding:4px;font-size:0.9rem;display:flex; }
+.auth-btn { width:100%;padding:13px;border:none;border-radius:var(--radius-sm);background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;font-family:var(--font-main);font-size:0.95rem;font-weight:600;cursor:pointer;transition:all var(--transition);display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none; }
+.auth-btn:hover { transform:translateY(-1px);box-shadow:0 6px 24px rgba(99,102,241,0.35); }
+.auth-divider { text-align:center;margin:20px 0;color:var(--text-muted);font-size:0.82rem;position:relative; }
+.auth-divider::before,.auth-divider::after { content:'';position:absolute;top:50%;width:44%;height:1px;background:var(--border); }
+.auth-divider::before { left:0; } .auth-divider::after { right:0; }
+.spin { animation:spin 1s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@media(max-width:768px){ .auth-left { display:none; } .auth-right { padding:40px 20px; } }
+</style>
+
+<script>
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  const icon = btn.querySelector('i');
+  if (inp.type === 'password') { inp.type = 'text'; icon.className = 'bi bi-eye-slash'; }
+  else { inp.type = 'password'; icon.className = 'bi bi-eye'; }
+}
+document.getElementById('login-form').addEventListener('submit', function() {
+  document.getElementById('login-btn-text').style.display = 'none';
+  document.getElementById('login-btn-loading').style.display = 'flex';
+  document.getElementById('login-btn').disabled = true;
+});
+</script>
+{% endblock %}

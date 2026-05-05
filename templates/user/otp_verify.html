@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Enter OTP — Parash Tools{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;background:var(--bg-primary);display:flex;align-items:center;justify-content:center;padding:80px 20px;">
+  <div style="width:100%;max-width:440px;">
+
+    <div style="text-align:center;margin-bottom:32px;">
+      <div style="width:72px;height:72px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+        <i class="bi bi-key" style="font-size:2rem;color:var(--accent-light);"></i>
+      </div>
+      <h1 style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;margin-bottom:8px;">Enter OTP</h1>
+      <p style="color:var(--text-muted);font-size:0.92rem;">Enter the 6-digit code sent to your email to continue.</p>
+    </div>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-xl);padding:36px;">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+      <div class="auth-alert auth-alert-{{ cat }}" style="margin-bottom:20px;">
+        <i class="bi bi-{{ 'check-circle' if cat=='success' else 'exclamation-circle' }}"></i> {{ msg }}
+      </div>
+      {% endfor %}{% endif %}{% endwith %}
+
+      <form action="/reset_password_verify" method="POST" id="otp-form">
+        <label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:12px;">6-Digit Code</label>
+        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:24px;">
+          {% for i in range(6) %}
+          <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]"
+            class="otp-box" id="rotp-{{ i }}"
+            style="width:52px;height:56px;text-align:center;font-size:1.4rem;font-weight:700;font-family:monospace;background:var(--bg-secondary);border:1.5px solid var(--border);color:var(--text-primary);border-radius:12px;outline:none;transition:all var(--transition);"
+            onfocus="this.style.borderColor='rgba(99,102,241,0.6)';this.style.boxShadow='0 0 0 3px rgba(99,102,241,0.12)'"
+            onblur="this.style.borderColor='var(--border)';this.style.boxShadow='none'">
+          {% endfor %}
+          <input type="hidden" name="otp" id="rotp-hidden">
+        </div>
+
+        <button type="submit" class="auth-btn"><i class="bi bi-check-circle"></i> Verify OTP</button>
+      </form>
+
+      <div style="text-align:center;margin-top:20px;">
+        <a href="/reset_password" style="font-size:0.84rem;color:var(--text-muted);text-decoration:none;">← Resend OTP</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.auth-alert { display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:var(--radius-sm);font-size:0.88rem; }
+.auth-alert-success { background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);color:#34d399; }
+.auth-alert-error   { background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);color:#fb7185; }
+.auth-btn { width:100%;padding:13px;border:none;border-radius:var(--radius-sm);background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;font-family:var(--font-main);font-size:0.95rem;font-weight:600;cursor:pointer;transition:all var(--transition);display:flex;align-items:center;justify-content:center;gap:8px; }
+.auth-btn:hover { transform:translateY(-1px);box-shadow:0 6px 24px rgba(99,102,241,0.35); }
+</style>
+
+<script>
+const boxes = document.querySelectorAll('.otp-box');
+boxes.forEach((box, i) => {
+  box.addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g,'');
+    if (e.target.value && i < boxes.length - 1) boxes[i+1].focus();
+    document.getElementById('rotp-hidden').value = Array.from(boxes).map(b=>b.value).join('');
+  });
+  box.addEventListener('keydown', e => { if (e.key==='Backspace' && !e.target.value && i>0) boxes[i-1].focus(); });
+  box.addEventListener('paste', e => {
+    e.preventDefault();
+    const paste = (e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+    paste.split('').forEach((ch,j) => { if (boxes[i+j]) boxes[i+j].value = ch; });
+    document.getElementById('rotp-hidden').value = Array.from(boxes).map(b=>b.value).join('');
+    if (boxes[Math.min(i+paste.length,5)]) boxes[Math.min(i+paste.length,5)].focus();
+  });
+});
+boxes[0].focus();
+</script>
+{% endblock %}

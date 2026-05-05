@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+
+{% block title %}Parash Tools — Free AI-Powered Toolkit for Everyone{% endblock %}
+{% block meta_desc %}Parash Tools offers 8+ free AI tools: YouTube downloader, Instagram downloader, resume analyzer, AI mentor chat, dream interpreter, AI roaster & more. No sign-up needed.{% endblock %}
+
+{% block extra_meta %}
+<meta name="keywords" content="free AI tools, parash tools, youtube downloader, resume analyzer, AI chat, dream interpreter, instagram downloader, online tools free">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{ SITE_DOMAIN }}/">
+{% endblock %}
+
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Parash Tools",
+  "url": "{{ SITE_DOMAIN }}",
+  "description": "Free AI-powered tools for everyone — download videos, analyze resumes, chat with AI, and more.",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "{{ SITE_DOMAIN }}/tools?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Are all tools on WB Tools completely free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes! All tools on WB Tools are completely free to use. No credit card or subscription is required. Some features may require a free account."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to create an account to use WB Tools?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Most tools work without any account. Creating a free account unlocks history tracking and personalised features."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What video formats does the YouTube Downloader support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Our YouTube downloader supports MP4 video downloads in the best available quality. Instagram video downloads are also supported."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the AI Resume Analyzer work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You upload or paste your resume text and our AI (powered by Google Gemini) analyses it for strengths, weaknesses, keyword gaps and provides actionable improvement suggestions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my data safe on WB Tools?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We do not permanently store any files you upload. Downloads are deleted immediately after you receive them. AI conversations are session-only and not retained."
+      }
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+
+<!-- ======== HERO ======== -->
+<section class="hero" aria-label="Hero section">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <!-- Floating ambient cards -->
+  <div class="hero-float-cards" aria-hidden="true">
+    <div class="float-card">
+      <span class="fc-icon">🎬</span>
+      <span>YouTube video saved ✓</span>
+    </div>
+    <div class="float-card">
+      <span class="fc-icon">📄</span>
+      <span>Resume score: 92/100</span>
+    </div>
+    <div class="float-card">
+      <span class="fc-icon">🤖</span>
+      <span>AI response generated</span>
+    </div>
+    <div class="float-card">
+      <span class="fc-icon">🌙</span>
+      <span>Dream analysis ready</span>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge animate-fade-up">
+      <span class="badge-dot"></span>
+      Free &amp; Always Accessible — Powered by Gemini AI
+    </div>
+
+    <h1 class="animate-fade-up delay-1">
+      Your Complete<br>
+      <span class="gradient-text">Free AI Toolkit</span>
+    </h1>
+
+    <p class="animate-fade-up delay-2">
+      Parash Tools gives you 8+ powerful AI tools — video downloader, resume analyzer, AI mentor, dream interpreter and more — completely free with no sign-up required.
+    </p>
+
+    <div class="hero-actions animate-fade-up delay-3">
+      <a href="/tools" class="btn-primary" id="hero-explore-btn">
+        <i class="bi bi-grid-3x3-gap-fill"></i>
+        Explore All Tools
+      </a>
+      <a href="/api/docs" class="btn-secondary" id="hero-api-btn">
+        <i class="bi bi-braces"></i>
+        API Docs
+      </a>
+      <a href="#tools" class="btn-secondary" id="hero-learn-btn" style="background:transparent;border-color:var(--border);">
+        <i class="bi bi-arrow-down"></i>
+        See Inside
+      </a>
+    </div>
+
+    <div class="hero-stats animate-fade-up delay-4">
+      <div class="hero-stat">
+        <div class="stat-number">8+</div>
+        <div class="stat-label">Free Tools</div>
+      </div>
+      <div class="hero-stat">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Free to Use</div>
+      </div>
+      <div class="hero-stat">
+        <div class="stat-number">AI</div>
+        <div class="stat-label">Powered by Gemini</div>
+      </div>
+      <div class="hero-stat">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Ads or Paywalls</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== TOOLS SECTION ======== -->
+<section id="tools" aria-labelledby="tools-heading">
+  <div class="section-header center">
+    <span class="section-label reveal">Our Tools</span>
+    <h2 class="section-title reveal" id="tools-heading">Everything You Need, Free</h2>
+    <p class="section-desc reveal">
+      Carefully built tools powered by modern AI — designed to save you time and effort every single day.
+    </p>
+  </div>
+
+  <div class="tools-grid">
+
+    <!-- YouTube Downloader -->
+    <a href="/Youtube-video-download" class="tool-card theme-rose reveal" id="tool-yt-downloader">
+      <div>
+        <div class="tool-tag">Downloader</div>
+        <div class="tool-icon"><i class="bi bi-youtube"></i></div>
+      </div>
+      <h3>YouTube Video Downloader</h3>
+      <p>Paste any YouTube URL and download it instantly in the best available quality — no watermarks, no limits. Works with short videos, full episodes, and more.</p>
+      <div class="tool-arrow">Try it free <i class="bi bi-arrow-right"></i></div>
+    </a>
+
+    <!-- Instagram Downloader -->
+    <a href="/Insta-video-download" class="tool-card theme-purple reveal" id="tool-insta-downloader">
+      <div>
+        <div class="tool-tag">Downloader</div>
+        <div class="tool-icon"><i class="bi bi-instagram"></i></div>
+      </div>
+      <h3>Instagram Video Downloader</h3>
+      <p>Download Instagram Reels, videos, and stories to your device. Just paste the post link and save it in seconds. No login required.</p>
+      <div class="tool-arrow">Try it free <i class="bi bi-arrow-right"></i></div>
+    </a>
+
+    <!-- AI Resume Analyzer -->
+    <a href="/ai/resume" class="tool-card theme-cyan reveal" id="tool-resume">
+      <div>
+        <div class="tool-tag">AI Career</div>
+        <div class="tool-icon"><i class="bi bi-file-earmark-person"></i></div>
+      </div>
+      <h3>AI Resume Analyzer</h3>
+      <p>Get your resume reviewed by AI in seconds. Receive a score, identify keyword gaps, spot weaknesses, and get tailored advice to land more interviews.</p>
+      <div class="tool-arrow">Analyze resume <i class="bi bi-arrow-right"></i></div>
+    </a>
+
+    <!-- AI Mentor Chat -->
+    <a href="/ai/mentor" class="tool-card theme-indigo reveal" id="tool-mentor">
+      <div>
+        <div class="tool-tag">AI Chat</div>
+        <div class="tool-icon"><i class="bi bi-chat-heart"></i></div>
+      </div>
+      <h3>AI Mentor Chat</h3>
+      <p>Chat with an intelligent AI mentor for guidance on studies, career choices, skill development, or life decisions. Your personal coach available 24/7.</p>
+      <div class="tool-arrow">Start chatting <i class="bi bi-arrow-right"></i></div>
+    </a>
+
+    <!-- Dream Interpreter -->
+    <a href="/ai/dream" class="tool-card theme-green reveal" id="tool-dream">
+      <div>
+        <div class="tool-tag">AI Wellness</div>
+        <div class="tool-icon"><i class="bi bi-stars"></i></div>
+      </div>
+      <h3>AI Dream Interpreter</h3>
+      <p>Describe your dream and let AI decode its hidden meaning. Explore psychological insights, symbolic patterns and themes from your subconscious mind.</p>
+      <div class="tool-arrow">Interpret dream <i class="bi bi-arrow-right"></i></div>
+    </a>
+
+    <!-- AI Roaster -->
+    <a href="/ai/roaster" class="tool-card theme-orange reveal" id="tool-roaster">
+      <div>
+        <div class="tool-tag">Fun AI</div>
+        <div class="tool-icon"><i class="bi bi-fire"></i></div>
+      </div>
+      <h3>AI Roaster 🔥</h3>
+      <p>Got thick skin? Let our savage AI roast you with brutal honesty and hilarious comebacks. Powered by Gemini — the roast is free, the therapy is extra.</p>
+      <div class="tool-arrow">Get roasted <i class="bi bi-arrow-right"></i></div>
+    </a>
+
+    <!-- Shell AI -->
+    <a href="/ai/shell" class="tool-card theme-cyan reveal" id="tool-shell">
+      <div>
+        <div class="tool-tag">Developer</div>
+        <div class="tool-icon"><i class="bi bi-terminal"></i></div>
+      </div>
+      <h3>Shell AI Installer</h3>
+      <p>A smart AI-powered shell assistant that can understand plain-English commands and convert them to terminal commands. Download the lightweight installer and boost your workflow.</p>
+      <div class="tool-arrow">Download app <i class="bi bi-arrow-right"></i></div>
+    </a>
+
+    <!-- AI Advice Bot -->
+    <a href="/ai/advice" class="tool-card theme-rose reveal" id="tool-advice">
+      <div>
+        <div class="tool-tag">Fun AI</div>
+        <div class="tool-icon"><i class="bi bi-emoji-laughing"></i></div>
+      </div>
+      <h3>Bad Advice Bot</h3>
+      <p>Want hilariously terrible advice? Ask our AI anything and receive the most savage, absurd, and funny suggestions in Hindi/Hinglish. Pure entertainment guaranteed.</p>
+      <div class="tool-arrow">Ask for advice <i class="bi bi-arrow-right"></i></div>
+    </a>
+
+    <!-- API Docs -->
+    <a href="/api/docs" class="tool-card theme-indigo reveal" id="tool-api">
+      <div>
+        <div class="tool-tag">Developers</div>
+        <div class="tool-icon"><i class="bi bi-code-slash"></i></div>
+      </div>
+      <h3>REST API Access</h3>
+      <p>Integrate our powerful AI models and tools directly into your own applications using our fast, flexible, and robust REST API.</p>
+      <div class="tool-arrow">Read Documentation <i class="bi bi-arrow-right"></i></div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ======== HOW IT WORKS ======== -->
+<section id="how-it-works" aria-labelledby="how-heading">
+  <div class="section-header center">
+    <span class="section-label reveal">Simple Process</span>
+    <h2 class="section-title reveal" id="how-heading">How It Works</h2>
+    <p class="section-desc reveal">No complex setup. Pick a tool, provide your input, and get results instantly.</p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-item reveal">
+      <div class="step-num">01</div>
+      <h3>Pick a Tool</h3>
+      <p>Browse our library of free AI tools and select the one that fits your current task — from video downloads to AI conversations.</p>
+    </div>
+    <div class="step-item reveal">
+      <div class="step-num">02</div>
+      <h3>Provide Your Input</h3>
+      <p>Enter a URL, upload a file, or type a question. Our tools are designed to be straightforward with zero learning curve.</p>
+    </div>
+    <div class="step-item reveal">
+      <div class="step-num">03</div>
+      <h3>AI Does the Work</h3>
+      <p>Our AI engine — powered by Google Gemini — processes your request and generates intelligent, high-quality results.</p>
+    </div>
+    <div class="step-item reveal">
+      <div class="step-num">04</div>
+      <h3>Get Results</h3>
+      <p>Download your file, read your analysis, or continue the conversation. Everything is instant, free, and private.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======== WHY CHOOSE US ======== -->
+<section id="why-us" aria-labelledby="why-heading">
+  <div class="section-header center">
+    <span class="section-label reveal">Why WB Tools</span>
+    <h2 class="section-title reveal" id="why-heading">Built Different</h2>
+    <p class="section-desc reveal">We built the tools we actually wanted to use — fast, honest, and free.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <span class="feature-icon">⚡</span>
+      <h3>Blazing Fast</h3>
+      <p>No bloated interfaces. Every tool is optimised to process your request and return results in seconds, not minutes.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🔒</span>
+      <h3>Privacy First</h3>
+      <p>Files are deleted immediately after download. AI conversations are not stored. We don't sell your data — ever.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🆓</span>
+      <h3>Actually Free</h3>
+      <p>No paywalls, no "free trial" tricks, no hidden credit system. All core tools are free with no account required.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🤖</span>
+      <h3>Powered by Gemini AI</h3>
+      <p>All AI-powered tools use Google Gemini — one of the most capable AI models available today — for accurate, contextual outputs.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">📱</span>
+      <h3>Works on Any Device</h3>
+      <p>Fully responsive design means WB Tools works perfectly on your phone, tablet, or desktop without installing anything.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🛠️</span>
+      <h3>Constantly Growing</h3>
+      <p>New tools are being added regularly. Social Trend Analyzer, Fraud Detector, AI Image Generator and SEO tools are coming soon.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======== FAQ ======== -->
+<section id="faq" aria-labelledby="faq-heading">
+  <div class="section-header center">
+    <span class="section-label reveal">FAQ</span>
+    <h2 class="section-title reveal" id="faq-heading">Frequently Asked Questions</h2>
+    <p class="section-desc reveal">Everything you need to know about WB Tools.</p>
+  </div>
+
+  <div class="faq-container" itemscope itemtype="https://schema.org/FAQPage">
+
+    <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+      <button class="faq-question" aria-expanded="false" id="faq-q1">
+        <span itemprop="name">Are all tools on WB Tools completely free?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" role="region" aria-labelledby="faq-q1" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+        <div class="faq-answer-inner" itemprop="text">
+          Yes — every tool on WB Tools is 100% free. No credit card, no subscription, no hidden fees. Some features like history tracking require a free account, but core tool usage is always free.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+      <button class="faq-question" aria-expanded="false" id="faq-q2">
+        <span itemprop="name">Do I need an account to use WB Tools?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" role="region" aria-labelledby="faq-q2" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+        <div class="faq-answer-inner" itemprop="text">
+          No account is needed for most tools. You can download YouTube videos, use the AI chat, analyze dreams, and get roasted without signing up. A free account unlocks usage history and personalised features.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+      <button class="faq-question" aria-expanded="false" id="faq-q3">
+        <span itemprop="name">What video formats and quality does the YouTube Downloader support?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" role="region" aria-labelledby="faq-q3" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+        <div class="faq-answer-inner" itemprop="text">
+          The YouTube Downloader saves videos in the best available MP4 quality automatically. Instagram Reels and videos are also supported. Simply paste the URL and click download.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+      <button class="faq-question" aria-expanded="false" id="faq-q4">
+        <span itemprop="name">How does the AI Resume Analyzer work?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" role="region" aria-labelledby="faq-q4" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+        <div class="faq-answer-inner" itemprop="text">
+          Paste your resume text or upload it and our AI (powered by Google Gemini) reads through it and provides a detailed analysis — including a score, keyword suggestions, missing sections, clarity issues, and role-specific improvement tips.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+      <button class="faq-question" aria-expanded="false" id="faq-q5">
+        <span itemprop="name">Is my data safe? Do you store my files or AI conversations?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" role="region" aria-labelledby="faq-q5" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+        <div class="faq-answer-inner" itemprop="text">
+          Your privacy matters. Downloaded files are deleted from our servers immediately after you receive them. AI conversations are session-only and not saved to any database. We do not share or sell any user data.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+      <button class="faq-question" aria-expanded="false" id="faq-q6">
+        <span itemprop="name">What AI model powers the tools?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" role="region" aria-labelledby="faq-q6" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+        <div class="faq-answer-inner" itemprop="text">
+          All AI-powered features use Google Gemini — one of the most advanced AI models in the world. This ensures intelligent, accurate, and contextually relevant responses across all tools.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item reveal" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+      <button class="faq-question" aria-expanded="false" id="faq-q7">
+        <span itemprop="name">Are there more tools coming soon?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-answer" role="region" aria-labelledby="faq-q7" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+        <div class="faq-answer-inner" itemprop="text">
+          Absolutely! We are actively building new tools including an AI Image Generator, SEO Analyzer, Social Trend Analyzer, Fraud Detector, and more. Check back regularly or sign up to get notified.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======== CTA BANNER ======== -->
+<section class="cta-section" aria-labelledby="cta-heading">
+  <div class="cta-box reveal">
+    <h2 id="cta-heading">Ready to Save Hours Every Week?</h2>
+    <p>Jump in and try any Parash Tool right now — no sign-up, no waiting, no cost ever.</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+      <a href="/tools" class="btn-primary" id="cta-tools-btn">
+        <i class="bi bi-grid-3x3-gap-fill"></i>
+        Browse All Tools
+      </a>
+      <a href="/signup" class="btn-secondary" id="cta-signup-btn">
+        <i class="bi bi-person-plus"></i>
+        Create Free Account
+      </a>
+      <a href="/api/docs" class="btn-secondary" id="cta-api-btn" style="background:transparent;border-color:var(--border);">
+        <i class="bi bi-braces"></i>
+        Read API Docs
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // FAQ accordion
+  document.querySelectorAll('.faq-question').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      // close all
+      document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.faq-question[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded','false'));
+      // open clicked
+      if (!isOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+</script>
+{% endblock %}

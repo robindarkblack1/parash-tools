@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block title %}API Documentation — Parash Tools Developer Hub{% endblock %}
+{% block meta_desc %}Complete REST API documentation for Parash Tools. Integrate AI dream interpreter, resume analyzer, mentor chat, roaster and more into your app. Free API key on signup.{% endblock %}
+{% block og_title %}Parash Tools API Docs — Integrate AI Tools{% endblock %}
+{% block og_url %}/api/docs{% endblock %}
+{% block extra_meta %}
+<meta name="keywords" content="parash tools API, AI API free, dream interpreter API, resume analyzer API, AI chat API, gemini API wrapper">
+<link rel="canonical" href="{{ SITE_DOMAIN }}/api/docs">
+{% endblock %}
+{% block schema %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","name":"Parash Tools REST API Documentation","url":"{{ SITE_DOMAIN }}/api/docs","description":"Full REST API reference for integrating Parash Tools AI services into your applications.","author":{"@type":"Organization","name":"Parash Tools"},"publisher":{"@type":"Organization","name":"Parash Tools","url":"{{ SITE_DOMAIN }}"}}
+</script>
+{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;">
+
+  <!-- HERO -->
+  <div style="background:var(--bg-primary);padding:72px 5% 0;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(99,102,241,0.14) 0%,transparent 70%);pointer-events:none;"></div>
+    <div style="position:relative;z-index:1;text-align:center;max-width:700px;margin:0 auto;">
+      <span class="section-label">Developer Hub</span>
+      <h1 class="section-title" style="margin-bottom:14px;">Parash Tools API <span class="gradient-text">v1.0</span></h1>
+      <p style="color:var(--text-secondary);font-size:1.05rem;margin-bottom:32px;">Integrate any Parash Tool into your application. Free API key — just sign up. Powered by Gemini 2.5 Flash Lite.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding-bottom:48px;">
+        <a href="/signup" class="btn-primary" id="docs-signup-btn"><i class="bi bi-key"></i> Get Free API Key</a>
+        <a href="/dashboard" class="btn-secondary" id="docs-dash-btn"><i class="bi bi-speedometer2"></i> My Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div style="display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 200px);background:var(--bg-secondary);">
+
+    <!-- SIDEBAR NAV -->
+    <nav style="background:var(--bg-primary);border-right:1px solid var(--border);padding:32px 0;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto;" aria-label="API documentation sections">
+      {% for section, items in [
+        ('Getting Started', [('auth','Authentication'),('rate-limits','Rate Limits'),('errors','Error Codes')]),
+        ('Endpoints', [('ep-status','GET /status'),('ep-dream','POST /dream'),('ep-mentor','POST /mentor'),('ep-resume','POST /resume'),('ep-roaster','POST /roaster'),('ep-advice','POST /advice')]),
+      ] %}
+      <div style="padding:0 20px;margin-bottom:24px;">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">{{ section }}</div>
+        {% for id, label in items %}
+        <a href="#{{ id }}" style="display:block;padding:7px 12px;color:var(--text-secondary);text-decoration:none;font-size:0.88rem;border-radius:6px;transition:all var(--transition);margin-bottom:2px;" class="doc-nav-link" data-target="{{ id }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </nav>
+
+    <!-- CONTENT -->
+    <main style="padding:48px 5% 80px;max-width:860px;" role="main">
+
+      <!-- BASE URL -->
+      <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:var(--radius-md);padding:16px 20px;margin-bottom:40px;font-family:monospace;font-size:0.9rem;color:var(--text-secondary);">
+        <span style="color:var(--text-muted);font-size:0.75rem;font-family:var(--font-main);display:block;margin-bottom:4px;">BASE URL</span>
+        {{ SITE_DOMAIN }}/api/v1
+      </div>
+
+      <!-- AUTHENTICATION -->
+      <section id="auth" style="margin-bottom:56px;">
+        <h2 class="doc-h2">Authentication</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">All API endpoints require an API key. Pass it using the <code class="inline-code">X-API-Key</code> HTTP header (recommended) or as a <code class="inline-code">?api_key=</code> query parameter.</p>
+        <div class="doc-callout info"><i class="bi bi-info-circle"></i> Get your free API key by <a href="/signup" style="color:var(--accent-light);">signing up</a>. Keys are available instantly — no approval required.</div>
+        <div class="code-block" style="margin-top:16px;"><pre><code># Header (recommended)
+curl -H "X-API-Key: pt_your_key_here" {{ SITE_DOMAIN }}/api/v1/status
+
+# Query param (fallback)
+curl "{{ SITE_DOMAIN }}/api/v1/status?api_key=pt_your_key_here"</code></pre></div>
+      </section>
+
+      <!-- RATE LIMITS -->
+      <section id="rate-limits" style="margin-bottom:56px;">
+        <h2 class="doc-h2">Rate Limits</h2>
+        <div style="overflow-x:auto;margin-bottom:16px;">
+          <table class="doc-table">
+            <thead><tr><th>Plan</th><th>Requests / Day</th><th>Price</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge indigo">Free</span></td><td>100</td><td>$0 — Forever free</td></tr>
+              <tr><td><span class="badge green">Pro</span></td><td>5,000</td><td>Coming Soon</td></tr>
+              <tr><td><span class="badge purple">Enterprise</span></td><td>50,000</td><td>Contact Us</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="doc-callout info" style="margin-bottom:16px;">
+          <i class="bi bi-info-circle"></i>
+          <strong>Free Tier Constraints:</strong> Conversational endpoints (Dream, Mentor, Roaster, Advice) allow a maximum of <strong>10 history messages</strong> per request, and <strong>50 words</strong> per history message. The Resume Analyzer is limited to a <strong>5MB file size</strong> or a <strong>5000 word</strong> text limit.
+        </div>
+        <p style="color:var(--text-secondary);font-size:0.9rem;">Rate limit resets at midnight UTC daily. Check <code class="inline-code">usage.remaining</code> in every response to monitor your quota. A <code class="inline-code">429</code> status is returned when the limit is exceeded.</p>
+      </section>
+
+      <!-- ERRORS -->
+      <section id="errors" style="margin-bottom:56px;">
+        <h2 class="doc-h2">Error Codes</h2>
+        <div style="overflow-x:auto;">
+          <table class="doc-table">
+            <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code class="inline-code">200</code></td><td>Success</td></tr>
+              <tr><td><code class="inline-code">400</code></td><td>Bad request — missing or invalid parameters</td></tr>
+              <tr><td><code class="inline-code">401</code></td><td>Unauthorized — missing, invalid, or inactive API key</td></tr>
+              <tr><td><code class="inline-code">429</code></td><td>Rate limit exceeded</td></tr>
+              <tr><td><code class="inline-code">500</code></td><td>Internal server / AI error</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block" style="margin-top:16px;"><pre><code>// Error response shape
+{
+  "success": false,
+  "error": "Human-readable error message",
+  "docs": "{{ SITE_DOMAIN }}/api/docs"
+}</code></pre></div>
+      </section>
+
+      <!-- STATUS -->
+      <section id="ep-status" style="margin-bottom:56px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="method-badge get">GET</span>
+          <code style="font-size:1rem;color:var(--text-primary);">/api/v1/status</code>
+        </div>
+        <h2 class="doc-h2" style="margin-top:0;">API Status</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">Check API health and your current usage quota.</p>
+        <div class="code-block"><pre><code>curl -H "X-API-Key: YOUR_KEY" {{ SITE_DOMAIN }}/api/v1/status</code></pre></div>
+        <h4 style="margin:20px 0 8px;color:var(--text-secondary);font-size:0.85rem;">Response</h4>
+        <div class="code-block"><pre><code>{
+  "success": true,
+  "status": "online",
+  "version": "1.0",
+  "authenticated_as": "user@example.com",
+  "plan": "free",
+  "usage": { "requests_today": 5, "limit": 100, "remaining": 95 },
+  "tools": ["dream", "mentor", "resume", "roaster", "advice"]
+}</code></pre></div>
+      </section>
+
+      <!-- DREAM -->
+      <section id="ep-dream" style="margin-bottom:56px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="method-badge post">POST</span>
+          <code style="font-size:1rem;color:var(--text-primary);">/api/v1/dream</code>
+        </div>
+        <h2 class="doc-h2" style="margin-top:0;">Dream Interpreter</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">Submit a dream description and receive an AI psychological interpretation with symbolic analysis.</p>
+        <h4 style="margin:0 0 8px;color:var(--text-secondary);font-size:0.85rem;">Request Body (JSON)</h4>
+        <div style="overflow-x:auto;margin-bottom:16px;"><table class="doc-table"><thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+          <tr><td><code class="inline-code">message</code></td><td>string</td><td>✅ Yes</td><td>Dream description (any length)</td></tr>
+          <tr><td><code class="inline-code">history</code></td><td>array</td><td>❌ No</td><td>List of prior messages for conversational context. Format: <code>[{"role": "user", "text": "..."}, {"role": "model", "text": "..."}]</code></td></tr>
+        </tbody></table></div>
+        <div class="code-block"><pre><code>curl -X POST {{ SITE_DOMAIN }}/api/v1/dream \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"message": "I was flying over a vast ocean", "history": []}'</code></pre></div>
+        <h4 style="margin:20px 0 8px;color:var(--text-secondary);font-size:0.85rem;">Response</h4>
+        <div class="code-block"><pre><code>{
+  "success": true,
+  "tool": "dream",
+  "data": {
+    "interpretation": "&lt;p&gt;Flying in dreams often symbolizes...&lt;/p&gt;"
+  },
+  "usage": { "requests_today": 6, "limit": 100, "plan": "free", "remaining": 94 }
+}</code></pre></div>
+      </section>
+
+      <!-- MENTOR -->
+      <section id="ep-mentor" style="margin-bottom:56px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="method-badge post">POST</span>
+          <code style="font-size:1rem;color:var(--text-primary);">/api/v1/mentor</code>
+        </div>
+        <h2 class="doc-h2" style="margin-top:0;">AI Career Mentor</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">Get AI career guidance. Each request is stateless (single-turn). For multi-turn, pass conversation history.</p>
+        <h4 style="margin:0 0 8px;color:var(--text-secondary);font-size:0.85rem;">Request Body</h4>
+        <div style="overflow-x:auto;margin-bottom:16px;"><table class="doc-table"><thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+          <tr><td><code class="inline-code">message</code></td><td>string</td><td>✅ Yes</td><td>Your career question or context</td></tr>
+          <tr><td><code class="inline-code">history</code></td><td>array</td><td>❌ No</td><td>List of prior messages for conversational context. Format: <code>[{"role": "user", "text": "..."}, {"role": "model", "text": "..."}]</code></td></tr>
+        </tbody></table></div>
+        <div class="code-block"><pre><code>curl -X POST {{ SITE_DOMAIN }}/api/v1/mentor \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "message": "What skills should I learn next?",
+  "history": [
+    {"role": "user", "text": "I am a 2nd year CS student."}
+  ]
+}'</code></pre></div>
+      </section>
+
+      <!-- RESUME -->
+      <section id="ep-resume" style="margin-bottom:56px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="method-badge post">POST</span>
+          <code style="font-size:1rem;color:var(--text-primary);">/api/v1/resume</code>
+        </div>
+        <h2 class="doc-h2" style="margin-top:0;">Resume Analyzer</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">Analyze a resume via file upload (multipart) or plain text (JSON). Returns a score, strengths, weaknesses, keyword gaps, and improvements.</p>
+        <h4 style="margin:0 0 8px;color:var(--text-secondary);font-size:0.85rem;">Option A — File Upload</h4>
+        <div class="code-block" style="margin-bottom:16px;"><pre><code>curl -X POST {{ SITE_DOMAIN }}/api/v1/resume \
+  -H "X-API-Key: YOUR_KEY" \
+  -F "file=@/path/to/resume.pdf"</code></pre></div>
+        <h4 style="margin:0 0 8px;color:var(--text-secondary);font-size:0.85rem;">Option B — Plain Text</h4>
+        <div class="code-block"><pre><code>curl -X POST {{ SITE_DOMAIN }}/api/v1/resume \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "John Doe | Software Engineer | john@example.com\n...(resume text)..."}'</code></pre></div>
+        <div class="doc-callout info" style="margin-top:16px;"><i class="bi bi-info-circle"></i> Supported file types: <code class="inline-code">.pdf</code> <code class="inline-code">.doc</code> <code class="inline-code">.docx</code> <code class="inline-code">.txt</code>. Max recommended: 5MB.</div>
+      </section>
+
+      <!-- ROASTER -->
+      <section id="ep-roaster" style="margin-bottom:56px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="method-badge post">POST</span>
+          <code style="font-size:1rem;color:var(--text-primary);">/api/v1/roaster</code>
+        </div>
+        <h2 class="doc-h2" style="margin-top:0;">AI Roaster 🔥</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">Get roasted by AI. Provide a topic (your intro, job, life situation) and receive a savage Hinglish roast.</p>
+        <div style="overflow-x:auto;margin-bottom:16px;"><table class="doc-table"><thead><tr><th>Parameter</th><th>Type</th><th>Limit</th><th>Description</th></tr></thead><tbody>
+          <tr><td><code class="inline-code">topic</code></td><td>string</td><td>500 chars</td><td>What / who to roast</td></tr>
+          <tr><td><code class="inline-code">history</code></td><td>array</td><td>-</td><td>Optional list of prior messages for context.</td></tr>
+        </tbody></table></div>
+        <div class="code-block"><pre><code>curl -X POST {{ SITE_DOMAIN }}/api/v1/roaster \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"topic": "I am a developer", "history": []}'</code></pre></div>
+      </section>
+
+      <!-- ADVICE -->
+      <section id="ep-advice" style="margin-bottom:40px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="method-badge post">POST</span>
+          <code style="font-size:1rem;color:var(--text-primary);">/api/v1/advice</code>
+        </div>
+        <h2 class="doc-h2" style="margin-top:0;">Bad Advice Bot</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">Submit any question and receive hilariously bad advice in Hinglish. For entertainment only.</p>
+        <div style="overflow-x:auto;margin-bottom:16px;"><table class="doc-table"><thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>
+          <tr><td><code class="inline-code">question</code></td><td>string</td><td>✅ Yes</td><td>Your question</td></tr>
+          <tr><td><code class="inline-code">history</code></td><td>array</td><td>❌ No</td><td>Optional history array</td></tr>
+        </tbody></table></div>
+        <div class="code-block"><pre><code>curl -X POST {{ SITE_DOMAIN }}/api/v1/advice \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How do I ask my boss for a raise?", "history": []}'</code></pre></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<style>
+.gradient-text { background:linear-gradient(135deg,#6366f1,#a855f7,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+.doc-h2 { font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--text-primary);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border); }
+.doc-nav-link:hover,.doc-nav-link.active { background:rgba(99,102,241,0.1);color:var(--accent-light); }
+.method-badge { font-size:0.72rem;font-weight:700;font-family:monospace;padding:4px 10px;border-radius:6px; }
+.method-badge.get  { background:rgba(16,185,129,0.15);color:var(--green); }
+.method-badge.post { background:rgba(99,102,241,0.15);color:var(--accent-light); }
+.code-block { background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-md);overflow-x:auto; }
+.code-block pre { margin:0;padding:16px 20px; }
+.code-block code { font-family:monospace;font-size:0.84rem;color:var(--text-secondary);white-space:pre; }
+.inline-code { background:rgba(255,255,255,0.06);color:var(--accent-light);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.85em; }
+.doc-table { width:100%;border-collapse:collapse;font-size:0.88rem; }
+.doc-table th { text-align:left;padding:10px 14px;color:var(--text-muted);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border); }
+.doc-table td { padding:10px 14px;color:var(--text-secondary);border-bottom:1px solid rgba(255,255,255,0.04); }
+.doc-callout { padding:12px 16px;border-radius:var(--radius-sm);font-size:0.88rem;display:flex;align-items:flex-start;gap:8px; }
+.doc-callout.info { background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);color:var(--text-secondary); }
+.badge { font-size:0.75rem;font-weight:600;padding:3px 10px;border-radius:99px; }
+.badge.indigo { background:rgba(99,102,241,0.12);color:var(--accent-light); }
+.badge.green  { background:rgba(16,185,129,0.12);color:var(--green); }
+.badge.purple { background:rgba(168,85,247,0.12);color:#c084fc; }
+@media(max-width:768px){
+  div[style*="grid-template-columns:240px"] { grid-template-columns:1fr !important; }
+  nav[style*="position:sticky"] { position:static !important; height:auto !important; border-right:none !important; border-bottom:1px solid var(--border); }
+}
+</style>
+
+<script>
+// Highlight active doc nav link on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks  = document.querySelectorAll('.doc-nav-link');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+  navLinks.forEach(l => l.classList.toggle('active', l.dataset.target === current));
+});
+</script>
+{% endblock %}

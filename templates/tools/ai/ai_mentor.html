@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Career Mentor — Parash Tools{% endblock %}
+{% block meta_desc %}Get expert career advice based on your skills and interests. Find the best career paths and job opportunities!{% endblock %}
+
+{% block schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Career Mentor",
+  "operatingSystem": "All",
+  "applicationCategory": "EducationalApplication",
+  "offers": {
+    "@type": "Offer",
+    "price": "0.00",
+    "priceCurrency": "USD"
+  },
+  "description": "AI-powered Career Mentor to guide your professional journey."
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="tool-page-header">
+    <div class="container" style="text-align:center; padding-top:100px; padding-bottom: 30px;">
+        <h1 style="color:var(--text-primary); font-size:2.5rem; margin-bottom:10px;">Career Mentor</h1>
+        <p style="color:var(--text-secondary); max-width:600px; margin:0 auto;">Not sure about your career path? Get expert advice tailored to your skills, education, and interests.</p>
+    </div>
+</div>
+
+<div class="container" style="max-width:800px; margin-bottom: 80px;">
+    <div class="chat-container">
+        <div id="chatBox" class="chat-history">
+            <!-- Messages go here -->
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="userInput" placeholder="Ask about careers, skills, or jobs..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()" id="sendBtn" class="btn-primary" aria-label="Send Message"><i class="bi bi-send-fill"></i></button>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-container {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 65vh;
+    min-height: 400px;
+}
+.chat-history {
+    flex-grow: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.chat-msg {
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    animation: fadeIn 0.3s ease-out forwards;
+}
+.msg-user {
+    align-self: flex-end;
+    background: var(--accent);
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+.msg-ai {
+    align-self: flex-start;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-bottom-left-radius: 4px;
+}
+.msg-error {
+    align-self: center;
+    background: rgba(244,63,94,0.1);
+    color: #f43f5e;
+    border: 1px solid rgba(244,63,94,0.3);
+    font-size: 0.85rem;
+    text-align: center;
+}
+.chat-input-area {
+    padding: 15px;
+    background: var(--bg-primary);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+}
+.chat-input-area input {
+    flex-grow: 1;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    padding: 12px 18px;
+    border-radius: 99px;
+    color: var(--text-primary);
+    outline: none;
+    transition: all 0.2s;
+}
+.chat-input-area input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+.chat-input-area button {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.typing-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.typing-indicator span {
+    width: 6px;
+    height: 6px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    animation: typing 1.4s infinite ease-in-out both;
+}
+.typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+.typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+@keyframes typing {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* Markdown content styling inside msg-ai */
+.msg-ai p { margin: 0 0 10px 0; }
+.msg-ai p:last-child { margin: 0; }
+.msg-ai ul, .msg-ai ol { margin: 0 0 10px 0; padding-left: 20px; }
+.msg-ai strong { color: var(--accent-light); }
+</style>
+
+<script>
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    
+    // Initial Greeting
+    window.addEventListener('DOMContentLoaded', () => {
+        appendMessage("Hey! Main Pardeep hoon, tera career mentor. 👋 Bata bhai, aaj kya sochna hai career ke baare mein? Student hai abhi ya already working hai?", "ai");
+    });
+
+    function handleKeyPress(e) {
+        if (e.key === "Enter") sendMessage();
+    }
+
+    async function sendMessage() {
+        const msg = userInput.value.trim();
+        if (!msg) return;
+
+        appendMessage(msg, "user");
+        userInput.value = "";
+        userInput.focus();
+        
+        // Show typing
+        const typingId = "typing-" + Date.now();
+        const typingHtml = `<div class="chat-msg msg-ai" id="${typingId}"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+        chatBox.insertAdjacentHTML("beforeend", typingHtml);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        
+        sendBtn.disabled = true;
+        sendBtn.style.opacity = "0.5";
+
+        try {
+            const res = await fetch("/mentor/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg })
+            });
+            const data = await res.json();
+            
+            document.getElementById(typingId).remove();
+            
+            if (res.ok && data.response) {
+                appendMessage(data.response, "ai");
+            } else {
+                appendMessage(data.error || "Something went wrong. Please try again.", "error");
+            }
+        } catch (err) {
+            document.getElementById(typingId).remove();
+            appendMessage("Network error. Please check your connection.", "error");
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.style.opacity = "1";
+        }
+    }
+
+    function appendMessage(text, type) {
+        const div = document.createElement("div");
+        div.className = `chat-msg msg-${type}`;
+        if (type === 'ai') {
+            div.innerHTML = text; // Backend returns markdown parsed HTML
+        } else {
+            div.textContent = text;
+        }
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
+{% endblock %}

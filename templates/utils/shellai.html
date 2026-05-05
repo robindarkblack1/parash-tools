@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Shell Command - Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333;
+            padding: 40px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #222;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #555;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .download-btn {
+            display: block;
+            width: fit-content;
+            margin: 20px auto;
+            padding: 12px 20px;
+            background: #007bff;
+            color: #fff;
+            font-size: 1rem;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .download-btn:hover {
+            background: #0056b3;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .section h2 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .section ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .section ul li {
+            padding: 5px 0;
+        }
+
+        .section a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .section a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.9rem;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Shell Command</h1>
+        <p>A powerful CLI tool for executing AI-powered commands directly from your terminal.</p>
+        <a href="/shelldownload" class="download-btn">Download Now</a>
+
+        <div class="section">
+            <h2>📌 Technologies Used</h2>
+            <ul>
+                <li>Python & Flask (Backend)</li>
+                <li>Inno Setup (Installer Packaging)</li>
+                <li>Windows Shell Integration</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>💻 System Requirements</h2>
+            <ul>
+                <li>Windows 10/11 (64-bit)</li>
+                <li>At least 100MB free space</li>
+                <li>Internet connection (for AI features)</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🔧 Available Commands</h2>
+            <ul>
+                <li><b>ai [query]</b> - Run AI-powered command</li>
+                <li><b>ai --help</b> - Show help menu</li>
+                <li><b>ai --version</b> - Show version info</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🛠️ Debugging & Common Issues</h2>
+            <ul>
+                <li><b>Command not found?</b> Add the installation folder to the system PATH.</li>
+                <li><b>AI responses not working?</b> Ensure an active internet connection.</li>
+                <li><b>Installer not running?</b> Check for Windows security prompts.</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🔑 Setting Up PATH (Windows)</h2>
+            <p>To use the 'ai' command globally, add its installation folder to the system PATH:</p>
+            <ul>
+                <li>Open Windows Search and type "Environment Variables".</li>
+                <li>Edit the "Path" variable and add the installation folder path.</li>
+                <li>Restart your terminal and try running <b>ai --help</b>.</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🤖 How to Get Gemini API</h2>
+            <p>To enable AI features, you need a Gemini API key:</p>
+            <ul>
+                <li>Visit <a href="https://ai.google.dev/gemini-api/docs/api-key" target="_blank">Google Gemini AI</a>.</li>
+                <li>Create an account and generate an API key.</li>
+                <li>Set the API key in the configuration file of AI Shell.</li>
+            </ul>
+        </div>
+
+        <footer>
+            Powered by <b>ClickEarn</b> | &copy; 2025
+        </footer>
+    </div>
+</body>
+</html>

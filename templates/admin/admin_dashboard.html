@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Parash Tools{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;background:var(--bg-primary);">
+
+  <!-- TOPBAR -->
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:20px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">Admin Panel</span>
+      <h1 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Parash Tools Admin</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:0.85rem;color:var(--text-muted);">{{ session.get('email') }}</span>
+      <a href="/logout_admin" style="background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:var(--rose);font-size:0.82rem;padding:7px 14px;border-radius:var(--radius-sm);text-decoration:none;">Logout</a>
+    </div>
+  </div>
+
+  <!-- ADMIN NAV -->
+  <div style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:0 5%;display:flex;gap:0;overflow-x:auto;">
+    {% for href, icon, label, active in [
+      ('/admin_dashboard','house-fill','Dashboard', request.path=='/admin_dashboard'),
+      ('/admin/records','people-fill','Users', request.path=='/admin/records'),
+      ('/admin/api-keys','key-fill','API Keys', request.path=='/admin/api-keys'),
+      ('/admin/login_history','clock-history','Login History', request.path=='/admin/login_history'),
+      ('/admin/activity','activity','Activity Log', request.path=='/admin/activity'),
+    ] %}
+    <a href="{{ href }}" style="display:flex;align-items:center;gap:7px;padding:14px 18px;font-size:0.88rem;font-weight:500;color:{% if active %}var(--accent-light){% else %}var(--text-muted){% endif %};text-decoration:none;border-bottom:2px solid {% if active %}var(--accent){% else %}transparent{% endif %};white-space:nowrap;transition:all var(--transition);">
+      <i class="bi bi-{{ icon }}"></i> {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto;padding:40px 5%;">
+
+    <!-- STATS -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px;">
+      {% for val, label, icon, color in [
+        (total_users,'Total Users','people','var(--accent-light)'),
+        (active_keys,'Active API Keys','key','var(--green)'),
+        (api_calls_today,'API Calls Today','graph-up','var(--cyan)'),
+        (recent_signups,'New Users (7d)','person-plus','var(--orange)'),
+      ] %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">{{ label }}</div>
+            <div style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--text-primary);">{{ val }}</div>
+          </div>
+          <div style="width:40px;height:40px;background:rgba(255,255,255,0.05);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <i class="bi bi-{{ icon }}" style="color:{{ color }};font-size:1.1rem;"></i>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;margin-bottom:24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 style="font-family:var(--font-display);font-size:1.05rem;font-weight:700;">Recent Activity</h2>
+        <a href="/admin/activity" style="font-size:0.82rem;color:var(--accent-light);text-decoration:none;">View all →</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0;">
+        {% for act in recent_activities %}
+        <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);">
+          <div style="width:8px;height:8px;background:var(--accent);border-radius:50%;flex-shrink:0;"></div>
+          <div style="flex:1;font-size:0.88rem;color:var(--text-secondary);">{{ act.action }}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;">{{ act.timestamp.strftime('%d %b, %H:%M') }}</div>
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted);font-size:0.88rem;">No recent activity.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+      {% for href, icon, label, color in [
+        ('/admin/records','people','Manage Users','var(--accent)'),
+        ('/admin/api-keys','key','API Keys','var(--green)'),
+        ('/admin/add','person-plus','Add User','var(--cyan)'),
+        ('/admin/update_cookies','file-earmark-code','Update Cookies','var(--orange)'),
+      ] %}
+      <a href="{{ href }}" style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:20px;text-decoration:none;display:flex;align-items:center;gap:12px;transition:all var(--transition);" onmouseover="this.style.borderColor='rgba(99,102,241,0.4)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="width:36px;height:36px;background:rgba(255,255,255,0.05);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+          <i class="bi bi-{{ icon }}" style="color:{{ color }};"></i>
+        </div>
+        <span style="font-size:0.88rem;font-weight:500;color:var(--text-primary);">{{ label }}</span>
+      </a>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

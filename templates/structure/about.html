@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}About Parash Tools — Free AI Tools for Everyone{% endblock %}
+{% block meta_desc %}Learn about Parash Tools — who we are, why we built this platform, and our mission to make powerful AI tools free and accessible for everyone.{% endblock %}
+{% block og_url %}/about{% endblock %}
+{% block extra_meta %}<link rel="canonical" href="{{ SITE_DOMAIN }}/about">{% endblock %}
+
+{% block content %}
+<div style="padding-top:68px;min-height:100vh;">
+
+  <!-- HERO -->
+  <div style="background:var(--bg-primary);padding:80px 5% 60px;text-align:center;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(99,102,241,0.13) 0%,transparent 70%);pointer-events:none;"></div>
+    <div style="position:relative;z-index:1;max-width:680px;margin:0 auto;">
+      <span class="section-label">Our Story</span>
+      <h1 class="section-title" style="margin-bottom:16px;">Built by Creators, <span class="gradient-text">For Everyone</span></h1>
+      <p style="color:var(--text-secondary);line-height:1.7;font-size:1.05rem;">Parash Tools started as a side project — a collection of tools we actually needed and couldn't find for free. Today it's a growing toolkit used by students, creators, and developers every day.</p>
+    </div>
+  </div>
+
+  <!-- MISSION -->
+  <section style="background:var(--bg-secondary);padding:72px 5%;">
+    <div style="max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;">
+      <div>
+        <span class="section-label">Our Mission</span>
+        <h2 class="section-title" style="margin-bottom:16px;">AI Should Be Free</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">The internet is full of tools hidden behind paywalls and subscription traps. We believe powerful AI tools should be accessible to everyone — regardless of budget, location, or technical skill.</p>
+        <p style="color:var(--text-secondary);line-height:1.7;">Parash (पारस) is the Hindi word for <em>philosopher's stone</em> — the mythical stone said to turn everything it touches to gold. That's exactly what great tools do: they turn your ordinary tasks into gold-standard outputs.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        {% for emoji, title, desc in [
+          ('🆓','Always Free','Core tools will never go behind a paywall'),
+          ('🤖','AI-First','Every tool is powered by state-of-the-art Gemini AI'),
+          ('🔒','Privacy Respected','No data stored, no tracking, no selling your info'),
+          ('⚡','Speed Matters','Fast, clean interfaces with zero bloat')
+        ] %}
+        <div style="display:flex;gap:14px;align-items:flex-start;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:18px 20px;">
+          <span style="font-size:1.4rem;flex-shrink:0;">{{ emoji }}</span>
+          <div><div style="font-weight:600;margin-bottom:4px;">{{ title }}</div><div style="font-size:0.88rem;color:var(--text-secondary);">{{ desc }}</div></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section style="background:var(--bg-primary);padding:72px 5%;text-align:center;">
+    <span class="section-label">By the Numbers</span>
+    <h2 class="section-title" style="margin-bottom:48px;">Growing Every Day</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;max-width:800px;margin:0 auto;">
+      {% for num, label, color in [
+        ('8+','Free Tools','var(--accent-light)'),
+        ('100%','Free Forever','var(--green)'),
+        ('0','Paywalls','var(--cyan)'),
+        ('24/7','Available','var(--orange)')
+      ] %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px 20px;">
+        <div style="font-family:var(--font-display);font-size:2.2rem;font-weight:700;color:{{ color }};margin-bottom:8px;">{{ num }}</div>
+        <div style="font-size:0.88rem;color:var(--text-secondary);">{{ label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- WHAT'S COMING -->
+  <section style="background:var(--bg-secondary);padding:72px 5%;text-align:center;">
+    <span class="section-label">Roadmap</span>
+    <h2 class="section-title" style="margin-bottom:16px;">What's Coming Next</h2>
+    <p style="color:var(--text-secondary);max-width:520px;margin:0 auto 48px;">We ship new tools regularly. Here's what's on the roadmap:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:700px;margin:0 auto;">
+      {% for tool in ['AI Image Generator','SEO Page Analyzer','Social Trend Analyzer','Fraud Message Detector','AI Health Advisor','Grammar Fixer','Code Explainer','PDF Summarizer'] %}
+      <span style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);font-size:0.88rem;padding:8px 16px;border-radius:99px;">🔜 {{ tool }}</span>
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+<style>
+.gradient-text { background:linear-gradient(135deg,#6366f1,#a855f7,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+@media(max-width:680px){ div[style*="grid-template-columns:1fr 1fr"] { grid-template-columns:1fr !important; } }
+</style>
+{% endblock %}
