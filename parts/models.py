@@ -104,3 +104,45 @@ class SmartContent(db.Model):
 
     def __repr__(self):
         return f'<SmartContent {self.content_type} ({self.language})>'
+
+
+class WebsiteAnalysis(db.Model):
+    """Cache layer for website business intelligence results."""
+    __tablename__ = 'website_analysis'
+    id             = db.Column(db.Integer, primary_key=True)
+    url_hash       = db.Column(db.String(32), unique=True, nullable=False, index=True)  # MD5 of normalized URL
+    domain         = db.Column(db.String(255), nullable=False, index=True)
+    original_url   = db.Column(db.Text, nullable=False)
+    raw_data       = db.Column(db.JSON, nullable=True)    # scraped page + detected techs
+    analysis       = db.Column(db.JSON, nullable=False)   # full AI output
+    queried_by     = db.Column(db.String(100), nullable=True)  # API key user_email
+    analysis_count = db.Column(db.Integer, default=1)
+    created_at     = db.Column(db.DateTime, default=datetime.utcnow)
+    expires_at     = db.Column(db.DateTime, nullable=False)    # 7-day TTL
+
+    def is_expired(self):
+        return datetime.utcnow() > self.expires_at
+
+    def __repr__(self):
+        return f'<WebsiteAnalysis {self.domain}>'
+
+class SeoAnalysis(db.Model):
+    """Cache layer for SEO and content quality intelligence results."""
+    __tablename__ = 'seo_analysis'
+    id             = db.Column(db.Integer, primary_key=True)
+    url_hash       = db.Column(db.String(32), unique=True, nullable=False, index=True)  # MD5 of normalized URL
+    domain         = db.Column(db.String(255), nullable=False, index=True)
+    original_url   = db.Column(db.Text, nullable=False)
+    schema_data    = db.Column(db.JSON, nullable=True)    # extracted json-ld schemas
+    analysis       = db.Column(db.JSON, nullable=False)   # full AI output
+    queried_by     = db.Column(db.String(100), nullable=True)  # API key user_email
+    analysis_count = db.Column(db.Integer, default=1)     # total requests (cache + fresh)
+    fresh_scan_count = db.Column(db.Integer, default=1)   # only real AI calls (no cache hits)
+    created_at     = db.Column(db.DateTime, default=datetime.utcnow)
+    expires_at     = db.Column(db.DateTime, nullable=False)    # 7-day TTL
+
+    def is_expired(self):
+        return datetime.utcnow() > self.expires_at
+
+    def __repr__(self):
+        return f'<SeoAnalysis {self.domain}>'

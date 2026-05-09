@@ -37,7 +37,7 @@
     <nav style="background:var(--bg-primary);border-right:1px solid var(--border);padding:32px 0;position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto;" aria-label="API documentation sections">
       {% for section, items in [
         ('Getting Started', [('auth','Authentication'),('rate-limits','Rate Limits'),('byok', 'Bring Your Own Key'),('errors','Error Codes')]),
-        ('Endpoints', [('ep-status','GET /status'),('ep-dream','POST /dream'),('ep-mentor','POST /mentor'),('ep-resume','POST /resume'),('ep-roaster','POST /roaster'),('ep-advice','POST /advice'),('ep-content','POST /content/generate')]),
+        ('Endpoints', [('ep-status','GET /status'),('ep-dream','POST /dream'),('ep-mentor','POST /mentor'),('ep-resume','POST /resume'),('ep-roaster','POST /roaster'),('ep-advice','POST /advice'),('ep-content','POST /content/generate'),('ep-web-intel','POST /analyze-website'),('ep-web-batch','POST /analyze-website/batch')]),
       ] %}
       <div style="padding:0 20px;margin-bottom:24px;">
         <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">{{ section }}</div>
@@ -302,6 +302,99 @@ curl -X POST {{ SITE_DOMAIN }}/api/v1/dream \
 }</code></pre></div>
       </section>
 
+      <!-- WEBSITE INTELLIGENCE -->
+      <section id="ep-web-intel" style="margin-bottom:56px;">
+        <h2 class="doc-h2"><span class="method-badge post">POST</span> /api/v1/analyze-website</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">Submit any website URL and receive structured AI-powered business intelligence. Results are cached for 7 days — subsequent requests for the same URL return instantly without hitting the AI.</p>
+        <div class="doc-callout info" style="margin-bottom:20px;">
+          <i class="bi bi-lightning"></i> Cache hits are returned in &lt;50ms. First-time analysis takes 5–15 seconds depending on website size.
+        </div>
+        <h4 style="margin:0 0 8px;color:var(--text-secondary);font-size:0.85rem;">Request Body</h4>
+        <div style="overflow-x:auto;margin-bottom:16px;">
+          <table class="doc-table">
+            <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code class="inline-code">url</code></td><td>string</td><td>✅ Yes</td><td>Full URL to analyze (scheme optional, defaults to https://)</td></tr>
+              <tr><td><code class="inline-code">gemini_api_key</code></td><td>string</td><td>❌ No</td><td>Your own Gemini key (BYOK) — bypasses platform quota</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4 style="margin:0 0 8px;color:var(--text-secondary);font-size:0.85rem;">cURL Example</h4>
+        <div class="code-block"><pre><code>curl -X POST {{ SITE_DOMAIN }}/api/v1/analyze-website \
+  -H "X-API-Key: YOUR_KEY_HERE" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://stripe.com"}'</code></pre></div>
+        <h4 style="margin:20px 0 8px;color:var(--text-secondary);font-size:0.85rem;">Response Fields</h4>
+        <div style="overflow-x:auto;margin-bottom:16px;">
+          <table class="doc-table">
+            <thead><tr><th>Field</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code class="inline-code">business_type</code></td><td>SaaS, E-commerce, Blog, Agency, Portfolio, Community, Tool, Marketplace, News, Education, or Other</td></tr>
+              <tr><td><code class="inline-code">pricing_model</code></td><td>Free, Freemium, Subscription, One-time, Enterprise, Ads-based, or Unknown</td></tr>
+              <tr><td><code class="inline-code">target_audience</code></td><td>Array of inferred audience segments (e.g. ["developers", "startups"])</td></tr>
+              <tr><td><code class="inline-code">core_offerings</code></td><td>Array of main products or services</td></tr>
+              <tr><td><code class="inline-code">monetization_strategy</code></td><td>Brief description of revenue model</td></tr>
+              <tr><td><code class="inline-code">seo_keywords</code></td><td>10 inferred primary SEO keywords</td></tr>
+              <tr><td><code class="inline-code">competitive_positioning</code></td><td>Market position and differentiators</td></tr>
+              <tr><td><code class="inline-code">strengths</code></td><td>3–5 observed strengths</td></tr>
+              <tr><td><code class="inline-code">improvement_suggestions</code></td><td>3–5 actionable improvement suggestions</td></tr>
+              <tr><td><code class="inline-code">summary</code></td><td>2–3 sentence executive summary</td></tr>
+              <tr><td><code class="inline-code">confidence_score</code></td><td>AI confidence (0.0–1.0)</td></tr>
+              <tr><td><code class="inline-code">cached</code></td><td>true if served from cache (instant response)</td></tr>
+              <tr><td><code class="inline-code">technologies</code></td><td>Detected CMS, JS frameworks, analytics, payments, hosting</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block"><pre><code>{
+  "success": true,
+  "tool": "website_intelligence",
+  "data": {
+    "url": "https://stripe.com",
+    "domain": "stripe.com",
+    "cached": false,
+    "analysis": {
+      "business_type": "SaaS",
+      "pricing_model": "Subscription",
+      "target_audience": ["developers", "startups", "enterprises"],
+      "core_offerings": ["Payment processing", "Billing", "Fraud prevention"],
+      "monetization_strategy": "Transaction fees + subscription plans",
+      "seo_keywords": ["payment gateway", "stripe payments", ...],
+      "competitive_positioning": "...",
+      "strengths": ["Developer-first API", "Global reach", ...],
+      "improvement_suggestions": ["..."],
+      "summary": "...",
+      "confidence_score": 0.96
+    },
+    "technologies": {
+      "cms": [], "js_frameworks": ["React", "Next.js"],
+      "analytics": ["Google Analytics"], "payments": ["Stripe"],
+      "hosting": ["Cloudflare"], "ecommerce": [], "other": []
+    }
+  },
+  "usage": { "requests_today": 1, "limit": 100, "plan": "free", "remaining": 99 }
+}</code></pre></div>
+      </section>
+
+      <!-- BATCH WEBSITE ANALYSIS -->
+      <section id="ep-web-batch" style="margin-bottom:56px;">
+        <h2 class="doc-h2"><span class="method-badge post">POST</span> /api/v1/analyze-website/batch</h2>
+        <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:16px;">Analyze multiple URLs in a single request. Results are returned in order with individual success/error per URL. Quota stops processing immediately if your AI quota is exceeded.</p>
+        <div style="overflow-x:auto;margin-bottom:16px;">
+          <table class="doc-table">
+            <thead><tr><th>Plan</th><th>Max URLs per batch</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge indigo">Free</span></td><td>3 URLs</td></tr>
+              <tr><td><span class="badge green">Pro</span></td><td>10 URLs</td></tr>
+              <tr><td><span class="badge purple">Enterprise</span></td><td>25 URLs</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block"><pre><code>curl -X POST {{ SITE_DOMAIN }}/api/v1/analyze-website/batch \
+  -H "X-API-Key: YOUR_KEY_HERE" \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["https://stripe.com", "https://notion.so", "https://vercel.com"]}'</code></pre></div>
+      </section>
+
     </main>
   </div>
 </div>
@@ -331,6 +424,13 @@ curl -X POST {{ SITE_DOMAIN }}/api/v1/dream \
   nav[style*="position:sticky"] { position:static !important; height:auto !important; border-right:none !important; border-bottom:1px solid var(--border); }
 }
 </style>
+
+<!-- Injected before </style> close via append -->
+<style>
+.doc-h2 { font-family:var(--font-display);font-size:1.4rem;font-weight:700;margin-bottom:16px; }
+</style>
+
+{% block extra_doc_sections %}{% endblock %}
 
 <script>
 // Highlight active doc nav link on scroll

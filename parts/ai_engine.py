@@ -333,3 +333,159 @@ Example format:
     except Exception as e:
         if "429" in str(e) or "Quota" in str(e): raise QuotaExceededError("AI Quota Exceeded.")
         raise Exception(f"Smart Content Gen Error: {str(e)}")
+
+
+# ── Website Business Intelligence Engine ──────────────────────────────────────
+def analyze_website_ai(intel_payload: dict, custom_api_key: str = None) -> dict:
+    """
+    Takes the output of web_intel.build_intel_payload() and returns a
+    structured business intelligence dict.
+    """
+    scraped = intel_payload.get("scraped", {})
+    technologies = intel_payload.get("technologies", {})
+    domain = intel_payload.get("domain", "")
+
+    # Build a compact context string for the prompt
+    headings_text = ""
+    for level, items in scraped.get("headings", {}).items():
+        if items:
+            headings_text += f"{level.upper()}: {' | '.join(items)}\n"
+
+    tech_flat = []
+    for cat, items in technologies.items():
+        if items:
+            tech_flat.append(f"{cat}: {', '.join(items)}")
+
+    prompt = f"""You are a senior business analyst and web intelligence expert.
+Analyze the following website data and return ONLY a valid JSON object — no markdown, no explanation, no wrapping.
+
+WEBSITE: {domain}
+TITLE: {scraped.get('title', 'N/A')}
+META DESCRIPTION: {scraped.get('meta_description', 'N/A')}
+HEADINGS:
+{headings_text.strip()}
+VISIBLE TEXT SAMPLE (first 4000 chars):
+{scraped.get('visible_text', '')[:4000]}
+DETECTED TECHNOLOGIES:
+{chr(10).join(tech_flat) if tech_flat else 'None detected'}
+INTERNAL LINKS SAMPLE:
+{', '.join([l.get('text','') for l in scraped.get('internal_links_sample', [])[:10]])}
+
+Return EXACTLY this JSON schema (all fields required):
+{{
+  "business_type": "one of: SaaS | E-commerce | Blog | Agency | Portfolio | Community | Tool | Marketplace | News | Education | Other",
+  "pricing_model": "one of: Free | Freemium | Subscription | One-time | Enterprise | Ads-based | Unknown",
+  "target_audience": ["list", "of", "audience", "segments"],
+  "core_offerings": ["list", "of", "main", "products", "or", "services"],
+  "monetization_strategy": "brief description of how this site makes money",
+  "seo_keywords": ["list", "of", "10", "inferred", "primary", "keywords"],
+  "competitive_positioning": "1-2 sentence description of their market position and differentiators",
+  "strengths": ["list of 3-5 observed strengths"],
+  "improvement_suggestions": ["list of 3-5 specific actionable improvement suggestions"],
+  "summary": "2-3 sentence executive summary of this business",
+  "confidence_score": 0.0
+}}
+Only return valid JSON. confidence_score should be between 0.0 and 1.0."""
+
+    try:
+        if custom_api_key:
+            text = _call_gemini_rest(MODEL_NAME, [], prompt, 2000, 0.3, custom_api_key).strip()
+        else:
+            model = _make_model(temperature=0.3, max_tokens=2000)
+            resp = model.generate_content(prompt, request_options={"timeout": 60})
+            text = resp.text.strip()
+
+        # Strip markdown wrappers if present
+        if text.startswith("```json"): text = text[7:]
+        elif text.startswith("```"): text = text[3:]
+        if text.endswith("```"): text = text[:-3]
+
+        result = json.loads(text.strip())
+        # Validate required keys exist
+        required = ["business_type", "pricing_model", "target_audience", "core_offerings",
+                    "monetization_strategy", "seo_keywords", "competitive_positioning",
+                    "strengths", "improvement_suggestions", "summary", "confidence_score"]
+        for key in required:
+            if key not in result:
+                result[key] = None
+        return result
+
+    except QuotaExceededError:
+        raise
+    except google.api_core.exceptions.ResourceExhausted:
+        raise QuotaExceededError("AI Quota Exceeded. Please try again later or provide your own Gemini API key.")
+    except json.JSONDecodeError as e:
+        raise Exception(f"AI returned invalid JSON for website analysis. Error: {str(e)}")
+    except Exception as e:
+        if "429" in str(e) or "Quota" in str(e): raise QuotaExceededError("AI Quota Exceeded.")
+        raise Exception(f"Website AI Analysis Error: {str(e)}")
+
+# ── SEO and Content Quality Auditor Engine ─────────────────────────────────────
+def analyze_seo_ai(seo_payload: dict, custom_api_key: str = None) -> dict:
+    """
+    Takes the output of web_intel.scrape_seo_data() and returns a
+    structured SEO and content quality audit dict.
+    """
+    schema_data = seo_payload.get("schema_data", [])
+    markdown_content = seo_payload.get("markdown_content", "")
+    title = seo_payload.get("title", "")
+    
+    prompt = f"""You are an expert Technical SEO and Content Quality Auditor. You will be provided with the Schema markup (JSON-LD) and the text content of a webpage.
+Your task is to analyze this data and return a strict JSON object with the requested structure.
+
+WEBSITE TITLE: {title}
+SCHEMA DATA:
+{json.dumps(schema_data, indent=2) if schema_data else 'None provided'}
+
+MARKDOWN CONTENT SAMPLE (first 30000 chars):
+{markdown_content[:30000]}
+
+Return EXACTLY this JSON schema (all fields required):
+{{
+  "schema_analysis": "Identify the types of schema applied. List any missing required properties, structural errors, or missed opportunities (e.g., missing FAQ schema on a Q&A page).",
+  "content_analysis": "Provide a detailed textual analysis of the content's readability, depth, structure, keyword usage, and intent satisfaction.",
+  "content_rating": "Rate the content from 1-100 based on readability, depth, structure (H1-H6 tags), and intent satisfaction. (Provide an integer between 1 and 100)",
+  "overall_rating": "A combined technical and content score from 1-100. (Provide an integer between 1 and 100)",
+  "issues_found": ["array", "of", "specific", "issues", "found", "across", "all", "aspects"],
+  "actionable_fixes": ["array", "of", "step-by-step", "instructions", "the", "user", "must", "take", "to", "fix", "identified", "issues"]
+}}
+Only return valid JSON."""
+
+    try:
+        if custom_api_key:
+            text = _call_gemini_rest(MODEL_NAME, [], prompt, 2000, 0.3, custom_api_key).strip()
+        else:
+            model = _make_model(temperature=0.3, max_tokens=2000)
+            resp = model.generate_content(prompt, request_options={"timeout": 60})
+            text = resp.text.strip()
+
+        # Strip markdown wrappers if present
+        if text.startswith("```json"): text = text[7:]
+        elif text.startswith("```"): text = text[3:]
+        if text.endswith("```"): text = text[:-3]
+
+        result = json.loads(text.strip())
+        # Validate required keys exist
+        required = ["schema_analysis", "content_analysis", "content_rating", "overall_rating", "issues_found", "actionable_fixes"]
+        for key in required:
+            if key not in result:
+                result[key] = None
+                
+        # Ensure ratings are integers
+        if isinstance(result.get("content_rating"), str) and result["content_rating"].isdigit():
+            result["content_rating"] = int(result["content_rating"])
+        if isinstance(result.get("overall_rating"), str) and result["overall_rating"].isdigit():
+            result["overall_rating"] = int(result["overall_rating"])
+            
+        return result
+
+    except QuotaExceededError:
+        raise
+    except google.api_core.exceptions.ResourceExhausted:
+        raise QuotaExceededError("AI Quota Exceeded. Please try again later or provide your own Gemini API key.")
+    except json.JSONDecodeError as e:
+        raise Exception(f"AI returned invalid JSON for SEO analysis. Error: {str(e)}")
+    except Exception as e:
+        if "429" in str(e) or "Quota" in str(e): raise QuotaExceededError("AI Quota Exceeded.")
+        raise Exception(f"SEO AI Analysis Error: {str(e)}")
+

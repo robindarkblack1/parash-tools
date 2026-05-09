@@ -4,11 +4,13 @@
 
 from flask import Blueprint, request, jsonify, g
 from parts.api_auth import require_api_key, api_usage_response
-from parts.models import ApiKey, SmartContent, db
+from parts.models import ApiKey, SmartContent, WebsiteAnalysis, SeoAnalysis, db
 from sqlalchemy.sql import func
 from parts.config import Config
 from parts.extenstion import limiter
 import parts.ai_engine as engine
+import parts.web_intel as web_intel
+from datetime import datetime, timedelta
 import uuid
 
 api_v1 = Blueprint('api_v1', __name__, url_prefix='/api/v1')
@@ -316,6 +318,222 @@ def smart_content():
         return jsonify(api_usage_response(g.api_key, {"results": results, "count": len(results)}, "content_engine"))
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
+
+
+# ── Website Business Intelligence ─────────────────────────────────────────────
+def _analyze_single_url(url: str, custom_key: str, user_email: str) -> dict:
+    """Core logic: cache lookup → scrape → AI → cache store. Returns analysis dict."""
+    normalized = web_intel.normalize_url(url)
+    uhash = web_intel.url_hash(normalized)
+    domain = web_intel.get_domain(normalized)
+
+    # 1. Cache lookup
+    cached = WebsiteAnalysis.query.filter_by(url_hash=uhash).first()
+    if cached and not cached.is_expired():
+        cached.analysis_count += 1
+        db.session.commit()
+        return {"analysis": cached.analysis, "domain": domain, "cached": True,
+                "cached_at": cached.created_at.isoformat(), "url": normalized}
+
+    # 2. Scrape + detect
+    try:
+        intel = web_intel.build_intel_payload(normalized)
+    except Exception as e:
+        raise Exception(f"Failed to fetch URL: {str(e)}")
+
+    # 3. AI analysis
+    analysis = engine.analyze_website_ai(intel, custom_api_key=custom_key)
+
+    # 4. Save to cache (upsert)
+    expires = datetime.utcnow() + timedelta(days=7)
+    if cached:
+        cached.analysis = analysis
+        cached.raw_data = {"scraped": {k: v for k, v in intel["scraped"].items() if k != "visible_text"},
+                           "technologies": intel["technologies"]}
+        cached.expires_at = expires
+        cached.analysis_count += 1
+        cached.queried_by = user_email
+    else:
+        cached = WebsiteAnalysis(
+            url_hash=uhash, domain=domain, original_url=normalized,
+            raw_data={"scraped": {k: v for k, v in intel["scraped"].items() if k != "visible_text"},
+                      "technologies": intel["technologies"]},
+            analysis=analysis,
+            queried_by=user_email,
+            expires_at=expires
+        )
+        db.session.add(cached)
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+
+    return {"analysis": analysis, "domain": domain, "cached": False,
+            "technologies": intel["technologies"], "url": intel["final_url"]}
+
+
+@api_v1.route('/analyze-website', methods=['POST'])
+@require_api_key
+@limiter.limit("10 per minute")
+def analyze_website():
+    body = request.get_json(silent=True) or {}
+    url = body.get('url', '').strip()
+    custom_key = request.headers.get('X-Gemini-Key') or body.get('gemini_api_key')
+
+    if not url:
+        return jsonify({"success": False, "error": "'url' field is required."}), 400
+
+    # Free tier: max 10 website analyses per day (tracked via daily usage)
+    if g.api_key.plan == 'free' and g.api_key.requests_today >= 10:
+        return jsonify({"success": False, "error": "Free tier allows 10 website analyses per day. Upgrade for more."}), 429
+
+    try:
+        result = _analyze_single_url(url, custom_key, g.api_key.user_email)
+        return jsonify(api_usage_response(g.api_key, result, "website_intelligence"))
+    except engine.QuotaExceededError as e:
+        return jsonify({"success": False, "error": str(e)}), 429
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@api_v1.route('/analyze-website/batch', methods=['POST'])
+@require_api_key
+@limiter.limit("5 per minute")
+def analyze_website_batch():
+    body = request.get_json(silent=True) or {}
+    urls = body.get('urls', [])
+    custom_key = request.headers.get('X-Gemini-Key') or body.get('gemini_api_key')
+
+    if not urls or not isinstance(urls, list):
+        return jsonify({"success": False, "error": "'urls' must be a non-empty array."}), 400
+
+    # Per-plan batch limits
+    plan_batch_limits = {'free': 3, 'pro': 10, 'enterprise': 25}
+    max_urls = plan_batch_limits.get(g.api_key.plan, 3)
+    if len(urls) > max_urls:
+        return jsonify({"success": False,
+                        "error": f"{g.api_key.plan.capitalize()} plan allows max {max_urls} URLs per batch."}), 400
+
+    results = []
+    errors = []
+    for url in urls:
+        try:
+            r = _analyze_single_url(url.strip(), custom_key, g.api_key.user_email)
+            results.append({"url": url, "success": True, **r})
+        except engine.QuotaExceededError as e:
+            errors.append({"url": url, "success": False, "error": str(e), "type": "quota"})
+            break  # Stop on quota errors to avoid wasting calls
+        except Exception as e:
+            errors.append({"url": url, "success": False, "error": str(e)})
+
+    return jsonify(api_usage_response(g.api_key,
+        {"results": results, "errors": errors,
+         "total": len(urls), "succeeded": len(results), "failed": len(errors)},
+        "website_intelligence_batch"))
+
+
+# ── SEO and Content Quality Auditor ──────────────────────────────────────────
+def _analyze_single_seo(url: str, custom_key: str, user_email: str) -> dict:
+    normalized = web_intel.normalize_url(url)
+    uhash = web_intel.url_hash(normalized)
+    domain = web_intel.get_domain(normalized)
+
+    # 1. Cache lookup
+    cached = SeoAnalysis.query.filter_by(url_hash=uhash).first()
+    if cached and not cached.is_expired():
+        cached.analysis_count += 1
+        db.session.commit()
+        return {"analysis": cached.analysis, "domain": domain, "cached": True,
+                "cached_at": cached.created_at.isoformat(), "url": normalized}
+
+    # 2. Scrape SEO data
+    try:
+        seo_data = web_intel.scrape_seo_data(normalized)
+    except Exception as e:
+        raise Exception(f"Failed to fetch or parse URL: {str(e)}")
+
+    # 3. AI analysis
+    analysis = engine.analyze_seo_ai(seo_data, custom_api_key=custom_key)
+
+    # 4. Save to cache
+    expires = datetime.utcnow() + timedelta(days=7)
+    if cached:
+        cached.schema_data = seo_data.get("schema_data", [])
+        cached.analysis = analysis
+        cached.expires_at = expires
+        cached.analysis_count += 1
+        cached.queried_by = user_email
+    else:
+        cached = SeoAnalysis(
+            url_hash=uhash, domain=domain, original_url=normalized,
+            schema_data=seo_data.get("schema_data", []),
+            analysis=analysis,
+            queried_by=user_email,
+            expires_at=expires
+        )
+        db.session.add(cached)
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+
+    return {"analysis": analysis, "domain": domain, "cached": False, "url": seo_data["final_url"]}
+
+
+@api_v1.route('/analyze-seo', methods=['POST'])
+@require_api_key
+@limiter.limit("10 per minute")
+def analyze_seo():
+    body = request.get_json(silent=True) or {}
+    url = body.get('url', '').strip()
+    custom_key = request.headers.get('X-Gemini-Key') or body.get('gemini_api_key')
+
+    if not url:
+        return jsonify({"success": False, "error": "'url' field is required."}), 400
+
+    if g.api_key.plan == 'free' and g.api_key.requests_today >= 10:
+        return jsonify({"success": False, "error": "Free tier allows 10 analyses per day. Upgrade for more."}), 429
+
+    try:
+        result = _analyze_single_seo(url, custom_key, g.api_key.user_email)
+        return jsonify(api_usage_response(g.api_key, result, "seo_intelligence"))
+    except engine.QuotaExceededError as e:
+        return jsonify({"success": False, "error": str(e)}), 429
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@api_v1.route('/analyze-seo/batch', methods=['POST'])
+@require_api_key
+@limiter.limit("5 per minute")
+def analyze_seo_batch():
+    body = request.get_json(silent=True) or {}
+    urls = body.get('urls', [])
+    custom_key = request.headers.get('X-Gemini-Key') or body.get('gemini_api_key')
+
+    if not urls or not isinstance(urls, list):
+        return jsonify({"success": False, "error": "'urls' must be a non-empty array."}), 400
+
+    plan_batch_limits = {'free': 3, 'pro': 10, 'enterprise': 25}
+    max_urls = plan_batch_limits.get(g.api_key.plan, 3)
+    if len(urls) > max_urls:
+        return jsonify({"success": False, "error": f"{g.api_key.plan.capitalize()} plan allows max {max_urls} URLs per batch."}), 400
+
+    results = []
+    errors = []
+    for url in urls:
+        try:
+            r = _analyze_single_seo(url.strip(), custom_key, g.api_key.user_email)
+            results.append({"url": url, "success": True, **r})
+        except engine.QuotaExceededError as e:
+            errors.append({"url": url, "success": False, "error": str(e), "type": "quota"})
+            break
+        except Exception as e:
+            errors.append({"url": url, "success": False, "error": str(e)})
+
+    return jsonify(api_usage_response(g.api_key,
+        {"results": results, "errors": errors, "total": len(urls), "succeeded": len(results), "failed": len(errors)},
+        "seo_intelligence_batch"))
 
 
 # ── 404 within API namespace ─────────────────────────────────────────────────

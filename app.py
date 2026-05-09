@@ -18,6 +18,7 @@ from routes.ai_routes import ai
 from routes.ai_resume import ai_resume
 from routes.ai_mentor import ai_mentor
 from routes.api_v1 import api_v1
+from routes.ai_seo import ai_seo
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -34,6 +35,7 @@ app.register_blueprint(ai)
 app.register_blueprint(ai_resume)
 app.register_blueprint(ai_mentor)
 app.register_blueprint(api_v1)
+app.register_blueprint(ai_seo)
 
 Session(app)
 db.init_app(app)
@@ -85,7 +87,8 @@ with app.app_context():
         'ai_mentor': 'AI Mentor Chat',
         'dream_interpreter': 'AI Dream Interpreter',
         'ai_roaster': 'AI Roaster',
-        'shell_ai': 'AI Shell Command Generator'
+        'shell_ai': 'AI Shell Command Generator',
+        'seo_auditor': 'AI SEO Auditor'
     }
     
     for t_name, t_desc in default_tools.items():
